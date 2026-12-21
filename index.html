@@ -221,6 +221,11 @@
                 Wishing you a musical, joyful &amp; successful New Year! Get ready for fresh Hindi, Odia, Telugu &amp; Devotional releases.
             </p>
 
+            <!-- Live Artist Birthday Wish Banner (Shown automatically on Welcome page if today is an artist's birthday) -->
+            <div id="welcomeBirthdayBanner" class="hidden mt-5 p-4 rounded-2xl bg-gradient-to-r from-ambercinema/20 via-crimsoncinema/15 to-cyancinema/20 border border-ambercinema/40 text-left">
+                <!-- Populated dynamically -->
+            </div>
+
             <!-- Live Countdown Grid -->
             <div id="nyCountdownGrid" class="grid grid-cols-4 gap-2 sm:gap-3 mt-6 max-w-md mx-auto">
                 <div class="countdown-box">
@@ -361,6 +366,9 @@
                 <a href="#analytics-section" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold text-gray-300 hover:bg-white/10 hover:text-white border border-transparent transition shrink-0 flex items-center gap-1.5">
                     <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> Analysis Report
                 </a>
+                <a href="#artists-section" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold text-gray-300 hover:bg-white/10 hover:text-white border border-transparent transition shrink-0 flex items-center gap-1.5">
+                    <i data-lucide="users" class="w-3.5 h-3.5"></i> Artists
+                </a>
                 <a href="#arts-section" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold text-gray-300 hover:bg-white/10 hover:text-white border border-transparent transition shrink-0 flex items-center gap-1.5">
                     <i data-lucide="palette" class="w-3.5 h-3.5"></i> Arts &amp; Covers
                 </a>
@@ -369,6 +377,13 @@
     </header>
 
     <!-- Main Workspace Layout -->
+    <!-- Live Artist Birthday Wish & Playlist Banner on Home Page -->
+    <div id="homeBirthdayBannerWrap" class="hidden max-w-[1600px] w-full mx-auto px-4 sm:px-6 pt-5">
+        <div id="homeBirthdayBanner" class="rounded-2xl bg-gradient-to-r from-ambercinema/20 via-crimsoncinema/15 to-cyancinema/15 border border-ambercinema/40 p-5 sm:p-6 shadow-2xl">
+            <!-- Populated dynamically on artist's birthday -->
+        </div>
+    </div>
+
     <main id="home-section" class="scroll-mt-28 flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 pt-5 pb-32 grid grid-cols-1 lg:grid-cols-12 gap-5">
 
         <!-- Left Sidebar: Catalog / Library -->
@@ -585,6 +600,27 @@
 
     <!-- Production Houses & Banners Showcase Strip + Rich Footer -->
     <section class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 pb-32 space-y-6">
+        <!-- Our Artists Section (sAnimesh, sAkass, sAkash, sMadhu, Naresh Chanda) -->
+        <div id="artists-section" class="scroll-mt-28 rounded-2xl bg-charcoal/90 border border-white/10 p-5 sm:p-6 shadow-2xl">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                <div>
+                    <h3 class="text-sm sm:text-base font-extrabold text-white tracking-wide uppercase flex items-center gap-2">
+                        <i data-lucide="users" class="w-4 h-4 text-ambercinema"></i>
+                        Our Artists
+                    </h3>
+                    <p class="text-xs text-gray-400">Click any artist to open their full profile, streaming links &amp; songs playlist</p>
+                </div>
+                <button id="manageArtistsBtn" type="button"
+                    class="admin-only hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-ambercinema/15 hover:bg-ambercinema/25 border border-ambercinema/30 text-ambercinema transition shrink-0">
+                    <i data-lucide="user-cog" class="w-3.5 h-3.5"></i>
+                    Manage Artists &amp; DOB
+                </button>
+            </div>
+            <div id="artistsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+
         <!-- Our Production Houses & Banners (Admin-Managed Links + SanKirtan Devotional) -->
         <div id="production-section" class="scroll-mt-28 rounded-2xl bg-charcoal/90 border border-white/10 p-5 sm:p-6 shadow-2xl">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
@@ -1014,6 +1050,112 @@
                 <div class="flex justify-end pt-1">
                     <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-crimsoncinema to-ambercinema text-white hover:opacity-90 transition">
                         Update Private Password
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Full-Page Artist Profile View Modal -->
+    <div id="artistProfileModal" class="fixed inset-0 z-[110] hidden items-center justify-center bg-obsidian/95 backdrop-blur-xl p-4 overflow-y-auto">
+        <div class="w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl bg-charcoal border border-white/15 shadow-2xl p-6 sm:p-8 relative">
+            <button id="closeArtistProfileBtn" type="button"
+                class="sticky top-0 float-right p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition z-10">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 pb-6 border-b border-white/10">
+                <img id="artistProfilePhoto" src="" alt="Artist Photo"
+                     onerror="this.src='https://placehold.co/300x300/11131A/F59E0B?text=Artist'"
+                     class="w-32 h-32 sm:w-40 sm:h-40 rounded-2xl object-cover border-2 border-ambercinema/40 shadow-2xl shrink-0" />
+                <div class="flex-1 text-center sm:text-left min-w-0">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-ambercinema/15 text-ambercinema border border-ambercinema/30 mb-2">
+                        <i data-lucide="badge-check" class="w-3.5 h-3.5"></i> Official Artist
+                    </span>
+                    <h2 id="artistProfileName" class="text-2xl sm:text-4xl font-black text-white tracking-tight">—</h2>
+                    <p id="artistProfileBio" class="text-xs sm:text-sm text-gray-300 mt-2 leading-relaxed">Aabhirva Studios &amp; AS Music Production Artist</p>
+                    <p id="artistProfileAdminDob" class="hidden text-[11px] font-mono text-emerald-300 mt-2 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 w-fit mx-auto sm:mx-0">
+                        DOB (Admin Only): —
+                    </p>
+                </div>
+            </div>
+
+            <!-- Individual Social & Streaming Platform Links -->
+            <div class="py-5 border-b border-white/10">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-gray-300 mb-3 flex items-center gap-2">
+                    <i data-lucide="link-2" class="w-4 h-4 text-cyancinema"></i>
+                    Social &amp; Streaming Platforms
+                </h4>
+                <div id="artistProfileLinks" class="flex flex-wrap gap-2.5">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Artist's Songs Playlist -->
+            <div class="pt-5">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-gray-300 mb-3 flex items-center gap-2">
+                    <i data-lucide="list-music" class="w-4 h-4 text-ambercinema"></i>
+                    Songs Playlist
+                </h4>
+                <div id="artistProfileSongs" class="space-y-2">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Modal: Manage Artists, Photos, Social Links & Private DOB -->
+    <div id="manageArtistsModal" class="fixed inset-0 z-[120] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-charcoal border border-ambercinema/40 shadow-2xl p-5 sm:p-6 space-y-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i data-lucide="user-cog" class="w-5 h-5 text-ambercinema"></i>
+                        Manage Artists (Private DOB &amp; Links)
+                    </h3>
+                    <p class="text-xs text-gray-400">DOB is hidden from public visitors — only you (Admin) can see &amp; edit it.</p>
+                </div>
+                <button id="closeManageArtistsBtn" type="button" class="p-2 rounded-xl hover:bg-white/10 text-gray-400 hover:text-white transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1">Select Artist</label>
+                    <select id="adminArtistSelect" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/10 text-sm text-white focus:outline-none focus:border-ambercinema"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-emerald-300 mb-1">Date of Birth (Hidden — Admin Only)</label>
+                    <input id="adminArtistDob" type="date"
+                        class="w-full px-3 py-2 rounded-xl bg-obsidian border border-emerald-500/30 text-sm text-white focus:outline-none focus:border-emerald-400" />
+                </div>
+            </div>
+
+            <form id="adminArtistForm" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-medium text-gray-300 mb-1">Artist Photo URL (Cloudinary / Direct Image)</label>
+                        <input id="adminArtistPhoto" type="url" placeholder="https://res.cloudinary.com/.../artist.jpg"
+                            class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-ambercinema" />
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-medium text-gray-300 mb-1">Short Bio / Role</label>
+                        <input id="adminArtistBio" type="text" placeholder="Singer, Composer • Aabhirva Studios"
+                            class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-ambercinema" />
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-[11px] font-bold uppercase tracking-wider text-cyancinema mb-2">Individual Platform Links</h4>
+                    <div id="adminArtistLinksInputs" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-white/10">
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-ambercinema to-amber-500 text-obsidian hover:from-amber-400 hover:to-amber-400 transition">
+                        Save Artist Profile Live
                     </button>
                 </div>
             </form>
@@ -1723,6 +1865,258 @@
             });
         }
 
+
+        /* ---------------- Artists Profiles, Private DOB & Birthday Automation ---------------- */
+        const ARTISTS_STORAGE_KEY = 'aabhirva_artists_v1';
+        const ARTIST_PLATFORMS = [
+            { id: 'youtube', name: 'YouTube', icon: 'play-circle', color: 'text-red-500' },
+            { id: 'facebook', name: 'Facebook', icon: 'facebook', color: 'text-blue-400' },
+            { id: 'instagram', name: 'Instagram', icon: 'instagram', color: 'text-pink-400' },
+            { id: 'spotify', name: 'Spotify', icon: 'music', color: 'text-emerald-400' },
+            { id: 'apple', name: 'Apple Music', icon: 'headphones', color: 'text-rose-400' },
+            { id: 'jiosaavn', name: 'JioSaavn', icon: 'disc-3', color: 'text-teal-400' },
+            { id: 'gaana', name: 'Gaana', icon: 'radio', color: 'text-red-400' },
+            { id: 'wynk', name: 'Wynk Music', icon: 'audio-lines', color: 'text-amber-400' },
+            { id: 'amazon', name: 'Amazon Music', icon: 'volume-2', color: 'text-cyan-400' },
+            { id: 'soundcloud', name: 'SoundCloud', icon: 'cloud', color: 'text-orange-500' }
+        ];
+
+        const DEFAULT_ARTISTS = [
+            { id: 'sanimesh', name: 'sAnimesh', bio: 'Featured Artist • Aabhirva Studios', photo: 'https://placehold.co/400x400/11131A/F59E0B?text=sAnimesh', dob: '', links: {} },
+            { id: 'sakass', name: 'sAkass', bio: 'Singer & Composer • Aabhirva Studios & AS Music Production', photo: 'https://placehold.co/400x400/11131A/DC2626?text=sAkass', dob: '', links: {} },
+            { id: 'sakash', name: 'sAkash', bio: 'Featured Artist • Aabhirva Studios', photo: 'https://placehold.co/400x400/11131A/06B6D4?text=sAkash', dob: '', links: {} },
+            { id: 'smadhu', name: 'sMadhu', bio: 'Featured Vocalist • Aabhirva Studios', photo: 'https://placehold.co/400x400/11131A/EC4899?text=sMadhu', dob: '', links: {} },
+            { id: 'naresh-chanda', name: 'Naresh Chanda', bio: 'Artist & Performer • Aabhirva Studios', photo: 'https://placehold.co/400x400/11131A/10B981?text=Naresh', dob: '', links: {} }
+        ];
+
+        let artistsList = [];
+
+        function loadArtists() {
+            try {
+                const raw = localStorage.getItem(ARTISTS_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : null;
+                artistsList = (Array.isArray(parsed) && parsed.length) ? parsed : DEFAULT_ARTISTS.map(a => ({ ...a, links: {} }));
+            } catch (e) {
+                artistsList = DEFAULT_ARTISTS.map(a => ({ ...a, links: {} }));
+            }
+        }
+
+        function saveArtistsLocal() {
+            try { localStorage.setItem(ARTISTS_STORAGE_KEY, JSON.stringify(artistsList)); } catch (e) {}
+        }
+
+        function getArtistSongs(artistName) {
+            const target = (artistName || '').toLowerCase().trim();
+            return (tracks || []).filter(t => (t.artist || '').toLowerCase().includes(target));
+        }
+
+        function getTodaysBirthdayArtists() {
+            const now = new Date();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const todayKey = `${mm}-${dd}`;
+            return artistsList.filter(a => a.dob && a.dob.slice(5, 10) === todayKey);
+        }
+
+        function renderBirthdayBanners() {
+            const bdayArtists = getTodaysBirthdayArtists();
+            const welcomeBanner = document.getElementById('welcomeBirthdayBanner');
+            const homeWrap = document.getElementById('homeBirthdayBannerWrap');
+            const homeBanner = document.getElementById('homeBirthdayBanner');
+
+            if (!bdayArtists.length) {
+                if (welcomeBanner) welcomeBanner.classList.add('hidden');
+                if (homeWrap) homeWrap.classList.add('hidden');
+                return;
+            }
+
+            const a = bdayArtists[0];
+            const songs = getArtistSongs(a.name);
+            const photo = a.photo || `https://placehold.co/300x300/11131A/F59E0B?text=${encodeURIComponent(a.name)}`;
+
+            if (welcomeBanner) {
+                welcomeBanner.classList.remove('hidden');
+                welcomeBanner.innerHTML = `
+                    <div class="flex items-center gap-3.5">
+                        <img src="${photo}" onerror="this.src='https://placehold.co/200x200/11131A/F59E0B?text=HBD'"
+                             class="w-16 h-16 rounded-2xl object-cover border-2 border-ambercinema shrink-0 shadow-lg" />
+                        <div class="min-w-0 flex-1">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-ambercinema">Happy Birthday Today 🎉</p>
+                            <h3 class="text-base font-black text-white truncate">Happy Birthday, ${a.name}!</h3>
+                            <p class="text-[11px] text-gray-300 mt-0.5">${songs.length ? `Special playlist with ${songs.length} song(s) waiting inside!` : 'Wishing you a musical & joyful year ahead!'}</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (homeWrap && homeBanner) {
+                homeWrap.classList.remove('hidden');
+                homeBanner.innerHTML = `
+                    <div class="flex flex-col md:flex-row items-center gap-5">
+                        <img src="${photo}" onerror="this.src='https://placehold.co/300x300/11131A/F59E0B?text=HBD'"
+                             class="w-24 h-24 rounded-2xl object-cover border-2 border-ambercinema shadow-xl shrink-0" />
+                        <div class="flex-1 text-center md:text-left min-w-0">
+                            <p class="text-[11px] font-bold uppercase tracking-widest text-ambercinema">🎉 Birthday Celebration Today</p>
+                            <h3 class="text-xl sm:text-2xl font-black text-white mt-0.5">Happy Birthday, ${a.name}!</h3>
+                            <p class="text-xs text-gray-300 mt-1">Celebrating our star artist with a special curated playlist from Aabhirva Studios &amp; AS Music Production.</p>
+                            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 mt-3">
+                                <button type="button" data-open-artist="${a.id}" class="open-bday-profile px-4 py-1.5 rounded-xl text-xs font-bold bg-ambercinema text-obsidian hover:bg-amber-400 transition">
+                                    View Profile &amp; Wish
+                                </button>
+                                ${songs.slice(0, 4).map(s => `
+                                    <button type="button" data-play-song="${s.id}" class="play-bday-song px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition flex items-center gap-1">
+                                        <i data-lucide="play" class="w-3 h-3 fill-current text-ambercinema"></i> ${s.title}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                homeBanner.querySelectorAll('.open-bday-profile').forEach(btn => {
+                    btn.addEventListener('click', () => openArtistProfile(btn.dataset.openArtist));
+                });
+                homeBanner.querySelectorAll('.play-bday-song').forEach(btn => {
+                    btn.addEventListener('click', () => selectTrack(btn.dataset.playSong, true));
+                });
+                lucide.createIcons();
+            }
+        }
+
+        function renderArtistsGrid() {
+            const grid = document.getElementById('artistsGrid');
+            if (!grid) return;
+            grid.innerHTML = artistsList.map(a => {
+                const photo = a.photo || `https://placehold.co/400x400/11131A/F59E0B?text=${encodeURIComponent(a.name)}`;
+                const songCount = getArtistSongs(a.name).length;
+                return `
+                    <div data-artist-id="${a.id}"
+                         class="artist-card group rounded-2xl bg-obsidian/80 border border-white/10 hover:border-ambercinema/60 p-3.5 flex flex-col items-center text-center cursor-pointer transition shadow-lg">
+                        <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-white/15 mb-3 group-hover:scale-105 transition">
+                            <img src="${photo}" onerror="this.src='https://placehold.co/300x300/11131A/F59E0B?text=Artist'"
+                                 alt="${a.name}" class="w-full h-full object-cover" />
+                        </div>
+                        <span class="text-sm font-extrabold text-white group-hover:text-ambercinema transition">${a.name}</span>
+                        <span class="text-[10px] text-gray-400 mt-0.5">${songCount} song${songCount === 1 ? '' : 's'} • View Profile</span>
+                    </div>
+                `;
+            }).join('');
+
+            grid.querySelectorAll('.artist-card').forEach(card => {
+                card.addEventListener('click', () => openArtistProfile(card.dataset.artistId));
+            });
+        }
+
+        function openArtistProfile(artistId) {
+            const a = artistsList.find(x => x.id === artistId);
+            if (!a) return;
+
+            document.getElementById('artistProfilePhoto').src = a.photo || `https://placehold.co/300x300/11131A/F59E0B?text=${encodeURIComponent(a.name)}`;
+            document.getElementById('artistProfileName').textContent = a.name;
+            document.getElementById('artistProfileBio').textContent = a.bio || 'Aabhirva Studios & AS Music Production Artist';
+
+            const dobEl = document.getElementById('artistProfileAdminDob');
+            if (isAdmin && a.dob) {
+                dobEl.textContent = `DOB (Admin Only): ${a.dob}`;
+                dobEl.classList.remove('hidden');
+            } else {
+                dobEl.classList.add('hidden');
+            }
+
+            const linksWrap = document.getElementById('artistProfileLinks');
+            const activeLinks = ARTIST_PLATFORMS.filter(p => (a.links?.[p.id] || '').trim());
+            if (!activeLinks.length) {
+                linksWrap.innerHTML = `<p class="text-xs text-gray-500">Social &amp; streaming links haven't been added for ${a.name} yet.</p>`;
+            } else {
+                linksWrap.innerHTML = activeLinks.map(p => `
+                    <a href="${a.links[p.id]}" target="_blank" rel="noopener noreferrer"
+                       class="px-3.5 py-2 rounded-xl bg-obsidian border border-white/10 hover:border-ambercinema/60 text-xs font-semibold text-white hover:text-ambercinema transition flex items-center gap-2">
+                        <i data-lucide="${p.icon}" class="w-4 h-4 ${p.color}"></i>
+                        <span>${p.name}</span>
+                        <i data-lucide="external-link" class="w-3 h-3 text-gray-500"></i>
+                    </a>
+                `).join('');
+            }
+
+            const songsWrap = document.getElementById('artistProfileSongs');
+            const songs = getArtistSongs(a.name);
+            if (!songs.length) {
+                songsWrap.innerHTML = `<p class="text-xs text-gray-500">No songs uploaded under "${a.name}" yet.</p>`;
+            } else {
+                songsWrap.innerHTML = songs.map(s => `
+                    <div data-prof-song="${s.id}" class="prof-song-row flex items-center justify-between gap-3 p-3 rounded-xl bg-obsidian/70 border border-white/5 hover:border-ambercinema/40 cursor-pointer transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img src="${sessionCoverUrls.get(s.id) || s.coverUrl}" onerror="this.src='https://placehold.co/100x100/11131A/F59E0B?text=AS'"
+                                 class="w-10 h-10 rounded-lg object-cover shrink-0" />
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-white truncate">${s.title}</div>
+                                <div class="text-[11px] text-gray-400 truncate">${s.album || 'Single'} • ${s.language}</div>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-ambercinema/15 text-ambercinema text-[11px] font-bold flex items-center gap-1 shrink-0">
+                            <i data-lucide="play" class="w-3 h-3 fill-current"></i> Play
+                        </span>
+                    </div>
+                `).join('');
+                songsWrap.querySelectorAll('.prof-song-row').forEach(row => {
+                    row.addEventListener('click', () => {
+                        closeArtistProfile();
+                        selectTrack(row.dataset.profSong, true);
+                        document.getElementById('home-section')?.scrollIntoView({ behavior: 'smooth' });
+                    });
+                });
+            }
+
+            const modal = document.getElementById('artistProfileModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeArtistProfile() {
+            const modal = document.getElementById('artistProfileModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function populateAdminArtistForm(artistId) {
+            const a = artistsList.find(x => x.id === artistId) || artistsList[0];
+            if (!a) return;
+            document.getElementById('adminArtistPhoto').value = a.photo || '';
+            document.getElementById('adminArtistBio').value = a.bio || '';
+            document.getElementById('adminArtistDob').value = a.dob || '';
+            const linksWrap = document.getElementById('adminArtistLinksInputs');
+            linksWrap.innerHTML = ARTIST_PLATFORMS.map(p => `
+                <div>
+                    <label class="flex items-center gap-1.5 text-[11px] font-medium text-gray-300 mb-1">
+                        <i data-lucide="${p.icon}" class="w-3 h-3 ${p.color}"></i> ${p.name}
+                    </label>
+                    <input type="url" data-artist-link="${p.id}" value="${(a.links?.[p.id] || '').replace(/"/g, '&quot;')}"
+                        placeholder="https://..."
+                        class="w-full px-3 py-1.5 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-cyancinema" />
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function openManageArtistsModal() {
+            if (!isAdmin) {
+                showToast('Please log into the Admin Portal first.', 'warn');
+                return;
+            }
+            const sel = document.getElementById('adminArtistSelect');
+            sel.innerHTML = artistsList.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+            populateAdminArtistForm(artistsList[0]?.id);
+            const modal = document.getElementById('manageArtistsModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeManageArtistsModal() {
+            const modal = document.getElementById('manageArtistsModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
         let streamingLinks = {};
         let activeReportPeriod = 'daily';
 
@@ -2130,6 +2524,36 @@
                 });
             }
             document.getElementById('closeSettingsModal').addEventListener('click', closeAdminSettingsModal);
+            // Artists Modals & Events
+            document.getElementById('closeArtistProfileBtn')?.addEventListener('click', closeArtistProfile);
+            document.getElementById('manageArtistsBtn')?.addEventListener('click', openManageArtistsModal);
+            document.getElementById('closeManageArtistsBtn')?.addEventListener('click', closeManageArtistsModal);
+            document.getElementById('adminArtistSelect')?.addEventListener('change', (e) => populateAdminArtistForm(e.target.value));
+
+            document.getElementById('adminArtistForm')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = document.getElementById('adminArtistSelect').value;
+                const a = artistsList.find(x => x.id === id);
+                if (!a) return;
+                a.photo = document.getElementById('adminArtistPhoto').value.trim() || a.photo;
+                a.bio = document.getElementById('adminArtistBio').value.trim() || a.bio;
+                a.dob = document.getElementById('adminArtistDob').value || '';
+                a.links = a.links || {};
+                document.querySelectorAll('[data-artist-link]').forEach(inp => {
+                    const pid = inp.dataset.artistLink;
+                    const val = inp.value.trim();
+                    if (val) a.links[pid] = val;
+                    else delete a.links[pid];
+                });
+                saveArtistsLocal();
+                renderArtistsGrid();
+                renderBirthdayBanners();
+                if (window.firebaseBackend && window.firebaseBackend.saveArtists) {
+                    window.firebaseBackend.saveArtists(artistsList).catch(err => console.warn('Artists sync error:', err));
+                }
+                showToast(`Saved "${a.name}" profile live!`, 'success');
+            });
+
 
             document.getElementById('streamingLinksForm').addEventListener('submit', (e) => {
                 e.preventDefault();
@@ -2330,6 +2754,9 @@
             loadProductionLinks();
             renderProductionHouses();
             renderArtsGallery();
+            loadArtists();
+            renderArtistsGrid();
+            renderBirthdayBanners();
             renderAnalyticsReport();
             bindEvents();
             applyAdminUI();
@@ -2345,12 +2772,22 @@
             renderTrackList();
             renderAnalyticsReport();
             renderArtsGallery();
+            renderArtistsGrid();
+            renderBirthdayBanners();
             if (!activeTrackId || !tracks.some(t => t.id === activeTrackId)) {
                 selectTrack(tracks[0].id, false);
             } else {
                 const current = getActiveTrack();
                 if (current) renderLyrics(current);
             }
+        };
+
+        window.onLiveArtistsUpdate = function(listObj) {
+            if (!Array.isArray(listObj) || !listObj.length) return;
+            artistsList = listObj;
+            saveArtistsLocal();
+            renderArtistsGrid();
+            renderBirthdayBanners();
         };
 
         window.onLiveProductionLinksUpdate = function(linksObj) {
@@ -2418,6 +2855,13 @@
             }
         });
 
+        // Real-time Artists & Private DOB Sync
+        onSnapshot(doc(db, "settings", "artists"), (docSnap) => {
+            if (docSnap.exists() && Array.isArray(docSnap.data().list) && typeof window.onLiveArtistsUpdate === "function") {
+                window.onLiveArtistsUpdate(docSnap.data().list);
+            }
+        });
+
         // Keep Admin UI synced with Firebase Auth session
         onAuthStateChanged(auth, (user) => {
             if (user) {
@@ -2443,6 +2887,9 @@
             },
             async saveProductionLinks(linksObj) {
                 await setDoc(doc(db, "settings", "productionLinks"), linksObj, { merge: true });
+            },
+            async saveArtists(listObj) {
+                await setDoc(doc(db, "settings", "artists"), { list: listObj }, { merge: true });
             },
             login: (email, password) => signInWithEmailAndPassword(auth, email, password),
             logout: () => signOut(auth),
