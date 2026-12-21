@@ -190,6 +190,21 @@
         .float-soft {
             animation: floatSoft 3.5s ease-in-out infinite;
         }
+
+        /* Google Translate Compact Dark Styling */
+        .goog-te-gadget { color: #9CA3AF !important; font-size: 11px !important; font-family: 'Inter', sans-serif !important; }
+        .goog-te-gadget .goog-te-combo {
+            background: #11131A !important;
+            color: #F3F4F6 !important;
+            border: 1px solid rgba(255,255,255,0.18) !important;
+            border-radius: 0.75rem !important;
+            padding: 4px 8px !important;
+            font-size: 11px !important;
+            outline: none !important;
+        }
+        .goog-logo-link, .goog-te-gadget span { display: none !important; }
+        .goog-te-banner-frame.skiptranslate { display: none !important; }
+        body { top: 0px !important; }
     </style>
 </head>
 <body class="ambient-glow min-h-screen flex flex-col selection:bg-ambercinema/30 selection:text-white">
@@ -333,7 +348,7 @@
                     class="admin-only hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slatepanel hover:bg-white/10 border border-emerald-500/30 text-emerald-300 transition">
                     <i data-lucide="history" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Update History</span>
-                    <span id="headerVersionBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">v0.6</span>
+                    <span id="headerVersionBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">v0.7</span>
                 </button>
                 <button id="openUploadBtn" type="button"
                     class="admin-only hidden items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-ambercinema to-crimsoncinema hover:from-amber-400 hover:to-red-500 text-white shadow-lg shadow-ambercinema/20 transition transform active:scale-95">
@@ -344,6 +359,21 @@
                     class="admin-only hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-red-500/20 border border-white/10 text-gray-300 hover:text-red-300 transition">
                     <i data-lucide="log-out" class="w-4 h-4"></i>
                     <span class="hidden md:inline">Logout</span>
+                </button>
+
+                <!-- Live Active Listeners Badge -->
+                <div id="liveListenersBadge" title="Active listeners on the site right now"
+                    class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="liveListenersCount">1</span>
+                    <span class="hidden sm:inline">Live</span>
+                </div>
+
+                <!-- Feedback Button -->
+                <button id="openFeedbackBtn" type="button"
+                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slatepanel hover:bg-white/10 border border-white/10 text-cyancinema transition shrink-0">
+                    <i data-lucide="message-square-heart" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Feedback</span>
                 </button>
 
                 <!-- Public Admin Login Button -->
@@ -378,6 +408,9 @@
                 <a href="#arts-section" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold text-gray-300 hover:bg-white/10 hover:text-white border border-transparent transition shrink-0 flex items-center gap-1.5">
                     <i data-lucide="palette" class="w-3.5 h-3.5"></i> Arts &amp; Covers
                 </a>
+                <div class="ml-auto shrink-0 pl-2 flex items-center">
+                    <div id="google_translate_element" class="text-[11px]"></div>
+                </div>
             </div>
         </nav>
     </header>
@@ -1151,9 +1184,16 @@
             <form id="adminArtistForm" class="space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-[11px] font-medium text-gray-300 mb-1">Artist Photo URL (Cloudinary / Direct Image)</label>
-                        <input id="adminArtistPhoto" type="url" placeholder="https://res.cloudinary.com/.../artist.jpg"
-                            class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-ambercinema" />
+                        <label class="block text-[11px] font-medium text-gray-300 mb-1">Artist Photo (Upload File OR Paste URL)</label>
+                        <div class="flex gap-2 items-center">
+                            <input id="adminArtistPhoto" type="url" placeholder="https://res.cloudinary.com/.../artist.jpg"
+                                class="flex-1 px-3 py-2 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-ambercinema" />
+                            <label class="px-3 py-2 rounded-xl bg-ambercinema/15 hover:bg-ambercinema/25 border border-ambercinema/40 text-ambercinema text-[11px] font-bold cursor-pointer shrink-0 transition">
+                                Upload
+                                <input id="adminArtistPhotoFile" type="file" accept="image/*" class="hidden" />
+                            </label>
+                        </div>
+                        <p id="adminArtistPhotoStatus" class="text-[10px] text-emerald-300 mt-1 hidden"></p>
                     </div>
                     <div>
                         <label class="block text-[11px] font-medium text-gray-300 mb-1">Short Bio / Role</label>
@@ -2900,6 +2940,34 @@
             if (typeof applyAdminUI === 'function') applyAdminUI();
         });
 
+        // Real-Time Active Listeners / Viewers Counter (Heartbeat every 30s)
+        try {
+            const sessionKey = 'aabhirva_visitor_id';
+            let visitorId = sessionStorage.getItem(sessionKey);
+            if (!visitorId) {
+                visitorId = 'v_' + Math.random().toString(36).slice(2, 10) + Date.now();
+                sessionStorage.setItem(sessionKey, visitorId);
+            }
+            const pingPresence = () => {
+                setDoc(doc(db, "presence", visitorId), { lastSeen: Date.now() }, { merge: true }).catch(() => {});
+            };
+            pingPresence();
+            setInterval(pingPresence, 30000);
+
+            onSnapshot(collection(db, "presence"), (snap) => {
+                const now = Date.now();
+                let activeCount = 0;
+                snap.forEach((d) => {
+                    const last = d.data()?.lastSeen || 0;
+                    if (now - last < 90000) activeCount++;
+                });
+                const el = document.getElementById('liveListenersCount');
+                if (el) el.textContent = String(Math.max(1, activeCount));
+            });
+        } catch (err) {
+            console.warn('Presence counter unavailable:', err);
+        }
+
         // Expose backend helpers
         window.firebaseBackend = {
             async saveTrack(trackObj) {
@@ -3139,7 +3207,8 @@
                     <p>For music collaborations, sponsorships, advertising inquiries, or copyright questions, feel free to reach out to us:</p>
                     <p><strong>Founder:</strong> Satyavrat</p>
                     <p><strong>Studio:</strong> Aabhirva Studios & AS Music Production</p>
-                    <p><strong>Email:</strong> <a href="mailto:asmusicproduction0@gmail.com" class="text-cyancinema underline">asmusicproduction0@gmail.com</a></p>
+                    <p><strong>Primary Email:</strong> <a href="mailto:asmusicproduction0@gmail.com" class="text-cyancinema underline">asmusicproduction0@gmail.com</a></p>
+                    <p><strong>Secondary Email:</strong> <a href="mailto:aabhirvastudios@gmail.com" class="text-cyancinema underline">aabhirvastudios@gmail.com</a></p>
                     <p>We typically respond within 24–48 hours.</p>
                 `
             }
@@ -3171,7 +3240,8 @@
             { version: 'v0.3', date: '21 Dec 2026, 01:15 PM', note: 'Added Admin-managed Production House links, SanKirtan (Devotional), header navigation & direct Edit buttons.' },
             { version: 'v0.4', date: '21 Dec 2026, 02:30 PM', note: 'Added Welcome Page with New Year 2027 countdown, fireworks animation & simple studio theme.' },
             { version: 'v0.5', date: '21 Dec 2026, 03:45 PM', note: 'Added Artists section (sAnimesh, sAkass, sAkash, sMadhu, Naresh Chanda), Private DOB, Birthday Wish banners, Info Pages (About/Privacy/Terms/Contact) & Automatic Version History.' },
-            { version: 'v0.6', date: '21 Dec 2026, 04:30 PM', note: 'Updated Contact Us email to asmusicproduction0@gmail.com.' }
+            { version: 'v0.6', date: '21 Dec 2026, 04:30 PM', note: 'Updated Contact Us email to asmusicproduction0@gmail.com.' },
+            { version: 'v0.7', date: '21 Dec 2026, 05:45 PM', note: 'Added Artist Photo Upload, Real-Time Active Listeners counter, Feedback Email form, second email (aabhirvastudios@gmail.com) & Full Website Google Translate.' }
         ];
 
         let updateHistory = [];
@@ -3280,5 +3350,109 @@
             });
         });
     </script>
+
+    <!-- Visitor Feedback Modal (Sends directly to your email via FormSubmit.co) -->
+    <div id="feedbackModal" class="fixed inset-0 z-[135] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="w-full max-w-md rounded-2xl bg-charcoal border border-cyancinema/40 shadow-2xl p-6 relative">
+            <button id="closeFeedbackBtn" type="button" class="absolute top-4 right-4 p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <h3 class="text-lg font-bold text-white flex items-center gap-2 mb-1">
+                <i data-lucide="message-square-heart" class="w-5 h-5 text-cyancinema"></i>
+                Send Feedback
+            </h3>
+            <p class="text-xs text-gray-400 mb-4">Your message goes directly to our studio email.</p>
+
+            <form id="feedbackForm" action="https://formsubmit.co/asmusicproduction0@gmail.com" method="POST" target="_blank" class="space-y-3">
+                <input type="hidden" name="_subject" value="New Website Feedback - Aabhirva Studios" />
+                <input type="hidden" name="_cc" value="aabhirvastudios@gmail.com" />
+                <input type="hidden" name="_captcha" value="false" />
+                <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1">Your Name</label>
+                    <input type="text" name="name" required placeholder="Enter your name"
+                        class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-cyancinema" />
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1">Your Email (Optional)</label>
+                    <input type="email" name="email" placeholder="you@example.com"
+                        class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-cyancinema" />
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1">Feedback / Message *</label>
+                    <textarea name="message" rows="4" required placeholder="Share your thoughts, song requests, or suggestions..."
+                        class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-cyancinema"></textarea>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-cyancinema to-ambercinema text-obsidian hover:opacity-90 transition">
+                    Send Feedback to Studio Email
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Feedback Modal & Artist Photo File Upload (Auto-compressed Base64 for Firestore)
+        window.addEventListener('DOMContentLoaded', () => {
+            const fbModal = document.getElementById('feedbackModal');
+            document.getElementById('openFeedbackBtn')?.addEventListener('click', () => {
+                fbModal?.classList.remove('hidden');
+                fbModal?.classList.add('flex');
+                if (window.lucide) lucide.createIcons();
+            });
+            document.getElementById('closeFeedbackBtn')?.addEventListener('click', () => {
+                fbModal?.classList.add('hidden');
+                fbModal?.classList.remove('flex');
+            });
+            document.getElementById('feedbackForm')?.addEventListener('submit', () => {
+                setTimeout(() => {
+                    fbModal?.classList.add('hidden');
+                    fbModal?.classList.remove('flex');
+                    if (typeof showToast === 'function') showToast('Feedback sent! Thank you for supporting Aabhirva Studios.', 'success');
+                }, 400);
+            });
+
+            // Artist Photo Upload -> compress to JPEG data URL so it saves live in Firestore
+            const photoFileInput = document.getElementById('adminArtistPhotoFile');
+            const photoUrlInput = document.getElementById('adminArtistPhoto');
+            const photoStatus = document.getElementById('adminArtistPhotoStatus');
+            if (photoFileInput && photoUrlInput) {
+                photoFileInput.addEventListener('change', (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            const canvas = document.createElement('canvas');
+                            const maxSize = 360;
+                            let w = img.width, h = img.height;
+                            if (w > h && w > maxSize) { h = Math.round(h * maxSize / w); w = maxSize; }
+                            else if (h > maxSize) { w = Math.round(w * maxSize / h); h = maxSize; }
+                            canvas.width = w;
+                            canvas.height = h;
+                            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                            const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+                            photoUrlInput.value = dataUrl;
+                            if (photoStatus) {
+                                photoStatus.textContent = 'Photo ready! Click "Save Artist Profile Live" to publish.';
+                                photoStatus.classList.remove('hidden');
+                            }
+                        };
+                        img.src = ev.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+        });
+
+        // Google Translate Widget Init
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+                autoDisplay: false
+            }, 'google_translate_element');
+        }
+    </script>
+    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 </body>
 </html>
