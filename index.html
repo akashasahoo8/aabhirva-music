@@ -453,7 +453,7 @@
                     class="admin-only hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slatepanel hover:bg-white/10 border border-emerald-500/30 text-emerald-300 transition">
                     <i data-lucide="history" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Update History</span>
-                    <span id="headerVersionBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">v0.14</span>
+                    <span id="headerVersionBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">v0.15</span>
                 </button>
                 <button id="openFeedbackInboxBtn" type="button"
                     class="admin-only hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slatepanel hover:bg-white/10 border border-cyancinema/30 text-cyancinema transition">
@@ -931,6 +931,46 @@
             <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold bg-white/5 border border-white/15 text-ambercinema">
                 Coming Soon
             </span>
+        </div>
+
+        <!-- Adsterra Ad Units (Clean Non-Intrusive Placements) -->
+        <div id="adsterra-slots" class="rounded-2xl bg-charcoal/90 border border-white/10 p-4 sm:p-5 shadow-xl space-y-4">
+            <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-gray-500">
+                <span>Sponsored</span>
+                <span>Adsterra Network</span>
+            </div>
+            <!-- 1. Native Banner -->
+            <div class="w-full overflow-hidden rounded-xl bg-obsidian/60 p-2 border border-white/5">
+                <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/53f566f1877723d04817c22028a4aaa7"></script>
+                <div id="container-53f566f1877723d04817c22028a4aaa7"></div>
+            </div>
+            <!-- 2. Banner 300x250 & 3. Banner 728x90 (Responsive) -->
+            <div class="flex flex-col lg:flex-row items-center justify-center gap-4">
+                <div class="w-[300px] h-[250px] overflow-hidden rounded-xl bg-obsidian/60 border border-white/5 flex items-center justify-center">
+                    <script>
+                      atOptions = {
+                        'key' : '76f8a7adf48403543fd54e1ef863b19e',
+                        'format' : 'iframe',
+                        'height' : 250,
+                        'width' : 300,
+                        'params' : {}
+                      };
+                    </script>
+                    <script data-cfasync="false" src="https://bauval.org/22/76f8a7adf48403543fd54e1ef863b19e"></script>
+                </div>
+                <div class="hidden md:flex w-[728px] max-w-full h-[90px] overflow-hidden rounded-xl bg-obsidian/60 border border-white/5 items-center justify-center">
+                    <script>
+                      atOptions = {
+                        'key' : '64e6d70b62c82afbf94b6bb70aae9b4f',
+                        'format' : 'iframe',
+                        'height' : 90,
+                        'width' : 728,
+                        'params' : {}
+                      };
+                    </script>
+                    <script data-cfasync="false" src="https://bauval.org/22/64e6d70b62c82afbf94b6bb70aae9b4f"></script>
+                </div>
+            </div>
         </div>
 
         <!-- Official Footer: Founder, Production Houses & All Streaming Platforms -->
@@ -3577,7 +3617,8 @@
             { version: 'v0.11', date: '21 Dec 2026, 11:16 PM', note: 'Added dedicated Auto-Synced YouTube Topic & Channel Releases section (all 13 channels) and Official Videos (Coming Soon) section.' },
             { version: 'v0.12', date: '21 Dec 2026, 11:46 PM', note: 'Upgraded YouTube Releases to YouTube Data API v3: unlocked all-time (Old + New) releases for all 13 channels with Load More pagination and RSS fallback.' },
             { version: 'v0.13', date: '22 Dec 2026, 12:01 AM', note: 'Upgraded Feedback system to smooth AJAX submission (FormSubmit.co) with real-time sending status, error handling, and no new tab redirect.' },
-            { version: 'v0.14', date: '22 Dec 2026, 12:11 AM', note: 'Upgraded to Hybrid Feedback System: saves every feedback safely to Firebase Firestore Inbox (Admin Only) + sends background FormSubmit.co email.' }
+            { version: 'v0.14', date: '22 Dec 2026, 12:11 AM', note: 'Upgraded to Hybrid Feedback System: saves every feedback safely to Firebase Firestore Inbox (Admin Only) + sends background FormSubmit.co email.' },
+            { version: 'v0.15', date: '22 Dec 2026, 12:33 AM', note: 'Integrated all 4 Adsterra ad units (Native Banner, 300x250 Banner, 728x90 Leaderboard Banner, and Social Bar) cleanly without disrupting playback.' }
         ];
 
         let updateHistory = [];
@@ -4499,5 +4540,8 @@
             });
         })();
     </script>
+
+    <!-- Adsterra Social Bar (4) -->
+    <script data-cfasync="false" src="https://bauval.org/14/fb2ef9826f181204106fa118504965f6"></script>
 </body>
 </html>
