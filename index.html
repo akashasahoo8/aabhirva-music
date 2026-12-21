@@ -348,7 +348,7 @@
                     class="admin-only hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slatepanel hover:bg-white/10 border border-emerald-500/30 text-emerald-300 transition">
                     <i data-lucide="history" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Update History</span>
-                    <span id="headerVersionBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">v0.7</span>
+                    <span id="headerVersionBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">v0.8</span>
                 </button>
                 <button id="openUploadBtn" type="button"
                     class="admin-only hidden items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-ambercinema to-crimsoncinema hover:from-amber-400 hover:to-red-500 text-white shadow-lg shadow-ambercinema/20 transition transform active:scale-95">
@@ -1785,7 +1785,11 @@
             { id: 'amazon', name: 'Amazon Music', icon: 'volume-2', color: 'text-cyan-400', placeholder: 'https://music.amazon.com/artists/...' },
             { id: 'hungama', name: 'Hungama', icon: 'sparkles', color: 'text-orange-400', placeholder: 'https://www.hungama.com/artist/...' },
             { id: 'boomplay', name: 'Boomplay', icon: 'zap', color: 'text-sky-400', placeholder: 'https://www.boomplay.com/artists/...' },
-            { id: 'soundcloud', name: 'SoundCloud', icon: 'cloud', color: 'text-orange-500', placeholder: 'https://soundcloud.com/...' }
+            { id: 'soundcloud', name: 'SoundCloud', icon: 'cloud', color: 'text-orange-500', placeholder: 'https://soundcloud.com/...' },
+            { id: 'facebook', name: 'Facebook', icon: 'facebook', color: 'text-blue-400', placeholder: 'https://facebook.com/...' },
+            { id: 'twitter', name: 'X (Twitter)', icon: 'twitter', color: 'text-gray-200', placeholder: 'https://x.com/...' },
+            { id: 'tiktok', name: 'TikTok', icon: 'video', color: 'text-pink-400', placeholder: 'https://tiktok.com/@...' },
+            { id: 'snapchat', name: 'Snapchat', icon: 'camera', color: 'text-yellow-400', placeholder: 'https://snapchat.com/add/...' }
         ];
 
 
@@ -1935,7 +1939,10 @@
             { id: 'gaana', name: 'Gaana', icon: 'radio', color: 'text-red-400' },
             { id: 'wynk', name: 'Wynk Music', icon: 'audio-lines', color: 'text-amber-400' },
             { id: 'amazon', name: 'Amazon Music', icon: 'volume-2', color: 'text-cyan-400' },
-            { id: 'soundcloud', name: 'SoundCloud', icon: 'cloud', color: 'text-orange-500' }
+            { id: 'soundcloud', name: 'SoundCloud', icon: 'cloud', color: 'text-orange-500' },
+            { id: 'twitter', name: 'X (Twitter)', icon: 'twitter', color: 'text-gray-200' },
+            { id: 'tiktok', name: 'TikTok', icon: 'video', color: 'text-pink-400' },
+            { id: 'snapchat', name: 'Snapchat', icon: 'camera', color: 'text-yellow-400' }
         ];
 
         const DEFAULT_ARTISTS = [
@@ -3241,7 +3248,8 @@
             { version: 'v0.4', date: '21 Dec 2026, 02:30 PM', note: 'Added Welcome Page with New Year 2027 countdown, fireworks animation & simple studio theme.' },
             { version: 'v0.5', date: '21 Dec 2026, 03:45 PM', note: 'Added Artists section (sAnimesh, sAkass, sAkash, sMadhu, Naresh Chanda), Private DOB, Birthday Wish banners, Info Pages (About/Privacy/Terms/Contact) & Automatic Version History.' },
             { version: 'v0.6', date: '21 Dec 2026, 04:30 PM', note: 'Updated Contact Us email to asmusicproduction0@gmail.com.' },
-            { version: 'v0.7', date: '21 Dec 2026, 05:45 PM', note: 'Added Artist Photo Upload, Real-Time Active Listeners counter, Feedback Email form, second email (aabhirvastudios@gmail.com) & Full Website Google Translate.' }
+            { version: 'v0.7', date: '21 Dec 2026, 05:45 PM', note: 'Added Artist Photo Upload, Real-Time Active Listeners counter, Feedback Email form, second email (aabhirvastudios@gmail.com) & Full Website Google Translate.' },
+            { version: 'v0.8', date: '21 Dec 2026, 06:23 PM', note: 'Updated Language Translator (English default + all Indian & major world languages) and added Facebook, X (Twitter), TikTok & Snapchat to Streaming & Artist sections.' }
         ];
 
         let updateHistory = [];
@@ -3448,6 +3456,7 @@
         function googleTranslateElementInit() {
             new google.translate.TranslateElement({
                 pageLanguage: 'en',
+                includedLanguages: 'en,hi,or,te,ta,kn,bn,mr,gu,pa,ml,as,ur,sa,ne,sd,ks,gom,mai,doi,mni-Mtei,bho,es,fr,de,ar,ru,ja,ko,zh-CN,zh-TW,pt,it,nl,tr,id,th,vi,fa,pl,uk,el,sv,da,fi,no,cs,hu,ro,he,ms,fil,sw,af',
                 layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
                 autoDisplay: false
             }, 'google_translate_element');
