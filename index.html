@@ -453,7 +453,7 @@
                     class="admin-only hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slatepanel hover:bg-white/10 border border-emerald-500/30 text-emerald-300 transition">
                     <i data-lucide="history" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Update History</span>
-                    <span id="headerVersionBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">v0.11</span>
+                    <span id="headerVersionBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">v0.12</span>
                 </button>
                 <button id="openUploadBtn" type="button"
                     class="admin-only hidden items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-ambercinema to-crimsoncinema hover:from-amber-400 hover:to-red-500 text-white shadow-lg shadow-ambercinema/20 transition transform active:scale-95">
@@ -872,7 +872,7 @@
                         <i data-lucide="radio" class="w-4 h-4 text-red-500"></i>
                         Auto-Synced Topic &amp; Channel Releases
                     </h3>
-                    <p class="text-xs text-gray-400">Latest releases directly synced from all 13 Aabhirva Studios &amp; Artist YouTube channels</p>
+                    <p class="text-xs text-gray-400">All-time releases (Old + New) auto-synced directly from all 13 Aabhirva Studios &amp; Artist YouTube channels</p>
                 </div>
                 <a id="activeYtChannelLink" href="https://youtube.com/channel/UCKaYHdSkK_-yGQZCMrAHufQ" target="_blank" rel="noopener noreferrer"
                     class="px-3.5 py-1.5 rounded-xl text-[11px] font-bold bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 transition shrink-0 flex items-center gap-1.5">
@@ -897,9 +897,19 @@
                 </div>
             </div>
 
-            <!-- Videos Grid -->
+            <!-- Videos Count & Grid -->
+            <div class="flex items-center justify-between text-[11px] text-gray-400">
+                <span id="ytReleasesCount">Loading releases...</span>
+                <span class="font-mono text-[10px] text-emerald-400">YouTube Data API v3 • Live</span>
+            </div>
             <div id="ytReleasesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
-                <p class="text-xs text-gray-400 col-span-full">Select a channel above to load its latest releases...</p>
+                <p class="text-xs text-gray-400 col-span-full">Select a channel above to load all releases (Old + New)...</p>
+            </div>
+            <div id="ytLoadMoreWrap" class="hidden pt-2 text-center">
+                <button id="ytLoadMoreBtn" type="button"
+                    class="px-5 py-2 rounded-xl text-xs font-bold bg-ambercinema/15 hover:bg-ambercinema text-ambercinema hover:text-obsidian border border-ambercinema/40 transition">
+                    Load More Older Songs
+                </button>
             </div>
         </div>
 
@@ -3513,7 +3523,8 @@
             { version: 'v0.8', date: '21 Dec 2026, 06:23 PM', note: 'Updated Language Translator (English default + all Indian & major world languages) and added Facebook, X (Twitter), TikTok & Snapchat to Streaming & Artist sections.' },
             { version: 'v0.9', date: '21 Dec 2026, 06:35 PM', note: 'Clean minimal theme, Dark/Light mode toggle, Desktop/Mobile view toggle, English language chip + wrapped mobile languages, Admin-editable Website Name & Logo, and AI Saathi assistant.' },
             { version: 'v0.10', date: '21 Dec 2026, 06:48 PM', note: 'Added full-year Indian Festival Calendar & Wishes Greeting Cards with Copy Wish and WhatsApp Share.' },
-            { version: 'v0.11', date: '21 Dec 2026, 11:16 PM', note: 'Added dedicated Auto-Synced YouTube Topic & Channel Releases section (all 13 channels) and Official Videos (Coming Soon) section.' }
+            { version: 'v0.11', date: '21 Dec 2026, 11:16 PM', note: 'Added dedicated Auto-Synced YouTube Topic & Channel Releases section (all 13 channels) and Official Videos (Coming Soon) section.' },
+            { version: 'v0.12', date: '21 Dec 2026, 11:46 PM', note: 'Upgraded YouTube Releases to YouTube Data API v3: unlocked all-time (Old + New) releases for all 13 channels with Load More pagination and RSS fallback.' }
         ];
 
         let updateHistory = [];
@@ -4082,9 +4093,10 @@
         })();
     </script>
 
-    <!-- Auto-Synced YouTube Topic & Channel Releases Engine (All 13 Channels) -->
+    <!-- Auto-Synced YouTube Topic & Channel Releases Engine (All 13 Channels - API v3 Old + New) -->
     <script>
         (function initYouTubeReleases() {
+            const YT_API_KEY = 'AIzaSyD5Txy3cZGuYF88NLNtEX_U12iDR-JlNZM';
             const YT_CHANNELS = [
                 { name: 'Novastra Studios', id: 'UCKaYHdSkK_-yGQZCMrAHufQ' },
                 { name: 'Aabhirva Studios', id: 'UCDmezT4v0mIToc2dfUvlwNg' },
@@ -4103,6 +4115,9 @@
 
             const tabsEl = document.getElementById('ytChannelTabs');
             const gridEl = document.getElementById('ytReleasesGrid');
+            const countEl = document.getElementById('ytReleasesCount');
+            const loadMoreWrap = document.getElementById('ytLoadMoreWrap');
+            const loadMoreBtn = document.getElementById('ytLoadMoreBtn');
             const linkEl = document.getElementById('activeYtChannelLink');
             const playerWrap = document.getElementById('ytActivePlayerWrap');
             const iframe = document.getElementById('ytActiveIframe');
@@ -4110,6 +4125,8 @@
             if (!tabsEl || !gridEl) return;
 
             let activeChannelId = YT_CHANNELS[0].id;
+            let nextPageToken = '';
+            let loadedItems = [];
 
             function extractVideoId(url) {
                 const m = String(url || '').match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
@@ -4134,62 +4151,121 @@
                 tabsEl.querySelectorAll('.yt-ch-btn').forEach(btn => {
                     btn.addEventListener('click', () => {
                         activeChannelId = btn.dataset.chId;
+                        nextPageToken = '';
+                        loadedItems = [];
                         renderTabs();
-                        loadChannelFeed(activeChannelId);
+                        loadChannelAPI(activeChannelId, false);
                     });
                 });
             }
 
-            async function loadChannelFeed(channelId) {
-                if (linkEl) linkEl.href = `https://youtube.com/channel/${channelId}`;
-                gridEl.innerHTML = `<p class="text-xs text-gray-400 col-span-full">Loading latest releases...</p>`;
+            function renderCards() {
+                if (!loadedItems.length) {
+                    gridEl.innerHTML = `<p class="text-xs text-gray-500 col-span-full">Abhi is channel par koi public release nahi mili. Upar "Open on YouTube" par click karke dekhein.</p>`;
+                    if (countEl) countEl.textContent = '0 releases';
+                    return;
+                }
+                if (countEl) countEl.textContent = `Showing ${loadedItems.length} releases (Old + New)`;
+
+                gridEl.innerHTML = loadedItems.map(item => `
+                    <div data-vid="${item.vid}" data-title="${(item.title || '').replace(/"/g, '&quot;')}"
+                         class="yt-release-card group rounded-2xl overflow-hidden bg-obsidian/70 border border-white/10 hover:border-ambercinema/50 cursor-pointer transition flex flex-col">
+                        <div class="aspect-video w-full overflow-hidden bg-charcoal relative">
+                            <img src="${item.thumb}" alt="${(item.title || '').replace(/"/g, '&quot;')}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                            <div class="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+                                <span class="w-10 h-10 rounded-full bg-red-600 text-white flex items-center justify-center text-sm font-bold">▶</span>
+                            </div>
+                        </div>
+                        <div class="p-3 flex-1 flex flex-col justify-between gap-1">
+                            <h5 class="text-xs font-bold text-white line-clamp-2">${item.title || 'Untitled Release'}</h5>
+                            <p class="text-[10px] font-mono text-gray-400">${item.pubDate}</p>
+                        </div>
+                    </div>
+                `).join('');
+
+                gridEl.querySelectorAll('.yt-release-card').forEach(card => {
+                    card.addEventListener('click', () => {
+                        const vid = card.dataset.vid;
+                        if (!vid || !iframe || !playerWrap) return;
+                        iframe.src = `https://www.youtube.com/embed/${vid}?autoplay=1`;
+                        if (playerTitle) playerTitle.textContent = card.dataset.title || 'Now Playing';
+                        playerWrap.classList.remove('hidden');
+                        playerWrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    });
+                });
+            }
+
+            async function loadChannelRSSFallback(channelId) {
                 const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`;
                 const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
-
                 try {
                     const res = await fetch(apiUrl);
                     const data = await res.json();
                     const items = (data && Array.isArray(data.items)) ? data.items : [];
-                    if (!items.length) {
-                        gridEl.innerHTML = `<p class="text-xs text-gray-500 col-span-full">Abhi is channel par koi public release nahi mili. Upar "Open on YouTube" par click karke dekhein.</p>`;
-                        return;
-                    }
-
-                    gridEl.innerHTML = items.map(item => {
-                        const vid = extractVideoId(item.link || item.guid);
-                        const thumb = item.thumbnail || (vid ? `https://i.ytimg.com/vi/${vid}/hqdefault.jpg` : '');
-                        const pubDate = item.pubDate ? item.pubDate.slice(0, 10) : '';
-                        return `
-                            <div data-vid="${vid}" data-title="${(item.title || '').replace(/"/g, '&quot;')}"
-                                 class="yt-release-card group rounded-2xl overflow-hidden bg-obsidian/70 border border-white/10 hover:border-ambercinema/50 cursor-pointer transition flex flex-col">
-                                <div class="aspect-video w-full overflow-hidden bg-charcoal relative">
-                                    <img src="${thumb}" alt="${item.title || ''}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-                                    <div class="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
-                                        <span class="w-10 h-10 rounded-full bg-red-600 text-white flex items-center justify-center text-sm font-bold">▶</span>
-                                    </div>
-                                </div>
-                                <div class="p-3 flex-1 flex flex-col justify-between gap-1">
-                                    <h5 class="text-xs font-bold text-white line-clamp-2">${item.title || 'Untitled Release'}</h5>
-                                    <p class="text-[10px] font-mono text-gray-400">${pubDate}</p>
-                                </div>
-                            </div>
-                        `;
-                    }).join('');
-
-                    gridEl.querySelectorAll('.yt-release-card').forEach(card => {
-                        card.addEventListener('click', () => {
-                            const vid = card.dataset.vid;
-                            if (!vid || !iframe || !playerWrap) return;
-                            iframe.src = `https://www.youtube.com/embed/${vid}?autoplay=1`;
-                            if (playerTitle) playerTitle.textContent = card.dataset.title || 'Now Playing';
-                            playerWrap.classList.remove('hidden');
-                            playerWrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        });
-                    });
-                } catch (err) {
+                    loadedItems = items.map(it => {
+                        const vid = extractVideoId(it.link || it.guid);
+                        return {
+                            vid,
+                            title: it.title || 'Untitled Release',
+                            thumb: it.thumbnail || (vid ? `https://i.ytimg.com/vi/${vid}/hqdefault.jpg` : ''),
+                            pubDate: it.pubDate ? it.pubDate.slice(0, 10) : ''
+                        };
+                    }).filter(x => x.vid);
+                    renderCards();
+                } catch (e) {
                     gridEl.innerHTML = `<p class="text-xs text-red-400 col-span-full">Feed load nahi ho paya. Kripya "Open on YouTube" button use karein.</p>`;
                 }
+                if (loadMoreWrap) loadMoreWrap.classList.add('hidden');
             }
+
+            async function loadChannelAPI(channelId, append = false) {
+                if (linkEl) linkEl.href = `https://youtube.com/channel/${channelId}`;
+                if (!append) {
+                    gridEl.innerHTML = `<p class="text-xs text-gray-400 col-span-full">Loading all releases (Old + New)...</p>`;
+                    if (countEl) countEl.textContent = 'Fetching from YouTube API v3...';
+                }
+                // Convert channel ID UC... to uploads playlist ID UU...
+                const uploadsPlaylistId = channelId.startsWith('UC') ? 'UU' + channelId.slice(2) : channelId;
+                let url = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=${uploadsPlaylistId}&key=${YT_API_KEY}`;
+                if (append && nextPageToken) url += `&pageToken=${encodeURIComponent(nextPageToken)}`;
+
+                try {
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    if (!res.ok || data.error) {
+                        console.warn('YouTube API fallback to RSS:', data.error?.message || res.status);
+                        if (!append) await loadChannelRSSFallback(channelId);
+                        return;
+                    }
+                    const items = Array.isArray(data.items) ? data.items : [];
+                    const mapped = items.map(it => {
+                        const sn = it.snippet || {};
+                        const vid = sn.resourceId?.videoId || '';
+                        const thumbs = sn.thumbnails || {};
+                        return {
+                            vid,
+                            title: sn.title || 'Untitled Release',
+                            thumb: thumbs.medium?.url || thumbs.high?.url || thumbs.default?.url || (vid ? `https://i.ytimg.com/vi/${vid}/hqdefault.jpg` : ''),
+                            pubDate: sn.publishedAt ? sn.publishedAt.slice(0, 10) : ''
+                        };
+                    }).filter(x => x.vid && x.title !== 'Private video' && x.title !== 'Deleted video');
+
+                    loadedItems = append ? loadedItems.concat(mapped) : mapped;
+                    nextPageToken = data.nextPageToken || '';
+                    renderCards();
+
+                    if (loadMoreWrap) {
+                        loadMoreWrap.classList.toggle('hidden', !nextPageToken);
+                    }
+                } catch (err) {
+                    console.warn('YouTube API network error, falling back to RSS:', err);
+                    if (!append) await loadChannelRSSFallback(channelId);
+                }
+            }
+
+            loadMoreBtn?.addEventListener('click', () => {
+                if (nextPageToken) loadChannelAPI(activeChannelId, true);
+            });
 
             document.getElementById('closeYtPlayerBtn')?.addEventListener('click', () => {
                 if (iframe) iframe.src = '';
@@ -4198,7 +4274,7 @@
 
             window.addEventListener('DOMContentLoaded', () => {
                 renderTabs();
-                loadChannelFeed(activeChannelId);
+                loadChannelAPI(activeChannelId, false);
             });
         })();
     </script>
