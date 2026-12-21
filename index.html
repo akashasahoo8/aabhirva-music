@@ -297,6 +297,17 @@
             overflow-x: auto !important;
         }
 
+
+        /* === v0.16 Branding Animation & Live Logo Preview === */
+        @keyframes brandPop {
+            0% { transform: scale(0.88) rotate(-4deg); opacity: 0.4; }
+            60% { transform: scale(1.08) rotate(2deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .brand-animate {
+            animation: brandPop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
         /* Floating AI Saathi Button */
         #aiSaathiFab {
             position: fixed;
@@ -322,7 +333,7 @@
         <div class="relative z-10 max-w-xl w-full mx-4 text-center p-7 sm:p-10 rounded-3xl bg-obsidian/70 border border-white/10 shadow-2xl backdrop-blur-xl">
             <!-- Studio Logo Emblem -->
             <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-ambercinema via-crimsoncinema to-amber-500 p-[1.5px] shadow-xl shadow-ambercinema/25 float-soft">
-                <div class="w-full h-full rounded-[14px] bg-charcoal flex items-center justify-center p-2">
+                <div id="welcomeLogoBox" class="w-full h-full rounded-[14px] bg-charcoal flex items-center justify-center p-2 overflow-hidden">
                     <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
                         <polygon points="32,6 56,54 44,54 32,28 20,54 8,54" fill="#F59E0B"/>
                         <rect x="21" y="38" width="22" height="5" rx="2" fill="#DC2626"/>
@@ -331,7 +342,7 @@
                 </div>
             </div>
 
-            <p class="text-[11px] font-bold uppercase tracking-[0.25em] text-ambercinema mb-2">
+            <p id="welcomeBrandTag" class="text-[11px] font-bold uppercase tracking-[0.25em] text-ambercinema mb-2">
                 Aabhirva Studios &amp; AS Music Production
             </p>
 
@@ -453,7 +464,7 @@
                     class="admin-only hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slatepanel hover:bg-white/10 border border-emerald-500/30 text-emerald-300 transition">
                     <i data-lucide="history" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Update History</span>
-                    <span id="headerVersionBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">v0.15</span>
+                    <span id="headerVersionBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">v0.16</span>
                 </button>
                 <button id="openFeedbackInboxBtn" type="button"
                     class="admin-only hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slatepanel hover:bg-white/10 border border-cyancinema/30 text-cyancinema transition">
@@ -1339,8 +1350,14 @@
                         </div>
                     </div>
                 </div>
-                <div class="flex justify-end">
-                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-ambercinema text-obsidian hover:bg-amber-400 transition">
+                <div class="flex items-center justify-between gap-3 pt-1">
+                    <div class="flex items-center gap-2.5">
+                        <div id="adminLogoPreviewBox" class="w-10 h-10 rounded-xl bg-obsidian border border-white/15 flex items-center justify-center overflow-hidden shrink-0">
+                            <span class="text-[10px] text-gray-500">Logo</span>
+                        </div>
+                        <span id="adminBrandPreviewText" class="text-[11px] text-gray-400 truncate max-w-[220px]">Live preview ready</span>
+                    </div>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-ambercinema text-obsidian hover:bg-amber-400 transition shrink-0">
                         Save Site Branding Live
                     </button>
                 </div>
@@ -3618,7 +3635,8 @@
             { version: 'v0.12', date: '21 Dec 2026, 11:46 PM', note: 'Upgraded YouTube Releases to YouTube Data API v3: unlocked all-time (Old + New) releases for all 13 channels with Load More pagination and RSS fallback.' },
             { version: 'v0.13', date: '22 Dec 2026, 12:01 AM', note: 'Upgraded Feedback system to smooth AJAX submission (FormSubmit.co) with real-time sending status, error handling, and no new tab redirect.' },
             { version: 'v0.14', date: '22 Dec 2026, 12:11 AM', note: 'Upgraded to Hybrid Feedback System: saves every feedback safely to Firebase Firestore Inbox (Admin Only) + sends background FormSubmit.co email.' },
-            { version: 'v0.15', date: '22 Dec 2026, 12:33 AM', note: 'Integrated all 4 Adsterra ad units (Native Banner, 300x250 Banner, 728x90 Leaderboard Banner, and Social Bar) cleanly without disrupting playback.' }
+            { version: 'v0.15', date: '22 Dec 2026, 12:33 AM', note: 'Integrated all 4 Adsterra ad units (Native Banner, 300x250 Banner, 728x90 Leaderboard Banner, and Social Bar) cleanly without disrupting playback.' },
+            { version: 'v0.16', date: '22 Dec 2026, 12:41 AM', note: 'Enhanced Admin Site Branding with smooth pop-in animation, live logo preview, and Welcome screen name/logo sync.' }
         ];
 
         let updateHistory = [];
@@ -4031,17 +4049,44 @@
                 if (!b || typeof b !== 'object') return;
                 const nameEl = document.getElementById('headerSiteName');
                 const logoBox = document.getElementById('siteLogoBox');
+                const welcomeLogo = document.getElementById('welcomeLogoBox');
+                const welcomeTag = document.getElementById('welcomeBrandTag');
+                const previewBox = document.getElementById('adminLogoPreviewBox');
+                const previewText = document.getElementById('adminBrandPreviewText');
+
+                const triggerAnim = (el) => {
+                    if (!el) return;
+                    el.classList.remove('brand-animate');
+                    void el.offsetWidth;
+                    el.classList.add('brand-animate');
+                };
+
                 if (b.siteName && nameEl) {
                     nameEl.textContent = b.siteName;
                     document.title = b.siteName;
+                    triggerAnim(nameEl);
                 }
-                if (b.logoUrl && logoBox) {
-                    logoBox.innerHTML = `<img src="${b.logoUrl}" alt="Site Logo" class="w-full h-full object-cover rounded-[10px]" />`;
+                if (b.siteName && welcomeTag) {
+                    welcomeTag.textContent = b.siteName;
+                }
+                if (b.logoUrl) {
+                    if (logoBox) {
+                        logoBox.innerHTML = `<img src="${b.logoUrl}" alt="Site Logo" class="w-full h-full object-cover rounded-[10px]" />`;
+                        triggerAnim(logoBox.parentElement);
+                    }
+                    if (welcomeLogo) {
+                        welcomeLogo.innerHTML = `<img src="${b.logoUrl}" alt="Welcome Logo" class="w-full h-full object-cover rounded-[14px]" />`;
+                        triggerAnim(welcomeLogo.parentElement);
+                    }
+                    if (previewBox) {
+                        previewBox.innerHTML = `<img src="${b.logoUrl}" alt="Preview" class="w-full h-full object-cover" />`;
+                    }
                 }
                 const nameInp = document.getElementById('adminSiteNameInput');
                 const logoInp = document.getElementById('adminSiteLogoUrlInput');
                 if (nameInp && b.siteName) nameInp.value = b.siteName;
                 if (logoInp && b.logoUrl) logoInp.value = b.logoUrl;
+                if (previewText && b.siteName) previewText.textContent = b.siteName;
             };
 
             try {
@@ -4070,6 +4115,20 @@
                     img.src = ev.target.result;
                 };
                 reader.readAsDataURL(file);
+            });
+
+            
+            document.getElementById('adminSiteLogoUrlInput')?.addEventListener('input', (e) => {
+                const url = (e.target.value || '').trim();
+                const previewBox = document.getElementById('adminLogoPreviewBox');
+                if (previewBox && url) {
+                    previewBox.innerHTML = `<img src="${url}" alt="Preview" class="w-full h-full object-cover" />`;
+                }
+            });
+            document.getElementById('adminSiteNameInput')?.addEventListener('input', (e) => {
+                const txt = (e.target.value || '').trim();
+                const previewText = document.getElementById('adminBrandPreviewText');
+                if (previewText && txt) previewText.textContent = txt;
             });
 
             document.getElementById('siteBrandingForm')?.addEventListener('submit', (e) => {
