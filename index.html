@@ -329,6 +329,12 @@
                     <i data-lucide="settings" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Links &amp; Password</span>
                 </button>
+                <button id="openUpdateHistoryBtn" type="button"
+                    class="admin-only hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slatepanel hover:bg-white/10 border border-emerald-500/30 text-emerald-300 transition">
+                    <i data-lucide="history" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Update History</span>
+                    <span id="headerVersionBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">v0.6</span>
+                </button>
                 <button id="openUploadBtn" type="button"
                     class="admin-only hidden items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-ambercinema to-crimsoncinema hover:from-amber-400 hover:to-red-500 text-white shadow-lg shadow-ambercinema/20 transition transform active:scale-95">
                     <i data-lucide="upload-cloud" class="w-4 h-4"></i>
@@ -705,7 +711,17 @@
                 </div>
             </div>
 
-            <div class="pt-4 border-t border-white/10 text-center text-xs text-gray-500">
+            <div class="pt-4 border-t border-white/10 flex flex-wrap items-center justify-center gap-4 text-xs text-gray-400">
+                <button type="button" onclick="openInfoModal('about')" class="hover:text-ambercinema transition">About Us</button>
+                <span>•</span>
+                <button type="button" onclick="openInfoModal('privacy')" class="hover:text-ambercinema transition">Privacy Policy</button>
+                <span>•</span>
+                <button type="button" onclick="openInfoModal('terms')" class="hover:text-ambercinema transition">Terms of Use</button>
+                <span>•</span>
+                <button type="button" onclick="openInfoModal('contact')" class="hover:text-ambercinema transition">Contact Us</button>
+            </div>
+
+            <div class="pt-3 text-center text-xs text-gray-500">
                 &copy; 2026 Aabhirva Studios &amp; AS Music Production. Founded by <span class="text-gray-300 font-semibold">Satyavrat</span>. All Rights Reserved.
             </div>
         </footer>
@@ -1453,6 +1469,7 @@
                     }
                     renderTrackList();
                     showToast('Track removed from catalog.', 'info');
+                    if (window.logSiteUpdate) window.logSiteUpdate('Deleted a track from catalog.');
                 });
             });
 
@@ -2521,6 +2538,7 @@
                         window.firebaseBackend.saveProductionLinks(productionLinks).catch(err => console.warn('Prod links sync error:', err));
                     }
                     showToast('Production house links saved live for everyone!', 'success');
+                    if (window.logSiteUpdate) window.logSiteUpdate('Updated production house banner links.');
                 });
             }
             document.getElementById('closeSettingsModal').addEventListener('click', closeAdminSettingsModal);
@@ -2552,6 +2570,7 @@
                     window.firebaseBackend.saveArtists(artistsList).catch(err => console.warn('Artists sync error:', err));
                 }
                 showToast(`Saved "${a.name}" profile live!`, 'success');
+                if (window.logSiteUpdate) window.logSiteUpdate(`Updated artist profile: ${a.name}`);
             });
 
 
@@ -2570,6 +2589,7 @@
                     window.firebaseBackend.saveStreamingLinks(streamingLinks).catch(err => console.warn('Links sync error:', err));
                 }
                 showToast('Streaming platform links saved live for everyone!', 'success');
+                if (window.logSiteUpdate) window.logSiteUpdate('Updated streaming platform links.');
             });
 
             document.getElementById('changePasswordForm').addEventListener('submit', (e) => {
@@ -2650,6 +2670,7 @@
                     });
                     trackToSave = existing;
                     showToast(`Updated "${title}" live!`, 'success');
+                    if (window.logSiteUpdate) window.logSiteUpdate(`Edited track: ${title}`);
                 } else {
                     trackToSave = {
                         id,
@@ -2668,6 +2689,7 @@
                     };
                     tracks.unshift(trackToSave);
                     showToast(`Published "${title}" live for all users!`, 'success');
+                    if (window.logSiteUpdate) window.logSiteUpdate(`Published new track: ${title}`);
                 }
 
                 saveTracksToStorage();
@@ -2862,6 +2884,13 @@
             }
         });
 
+        // Real-time Admin Update History Sync
+        onSnapshot(doc(db, "settings", "updateHistory"), (docSnap) => {
+            if (docSnap.exists() && Array.isArray(docSnap.data().list) && typeof window.onLiveUpdateHistory === "function") {
+                window.onLiveUpdateHistory(docSnap.data().list);
+            }
+        });
+
         // Keep Admin UI synced with Firebase Auth session
         onAuthStateChanged(auth, (user) => {
             if (user) {
@@ -2890,6 +2919,9 @@
             },
             async saveArtists(listObj) {
                 await setDoc(doc(db, "settings", "artists"), { list: listObj }, { merge: true });
+            },
+            async saveUpdateHistory(listObj) {
+                await setDoc(doc(db, "settings", "updateHistory"), { list: listObj }, { merge: true });
             },
             login: (email, password) => signInWithEmailAndPassword(auth, email, password),
             logout: () => signOut(auth),
@@ -3025,6 +3057,228 @@
 
             enterBtn.addEventListener('click', enterPortal);
         })();
+    </script>
+
+    <!-- Info Modal: About Us, Privacy Policy, Terms & Contact Us -->
+    <div id="infoPageModal" class="fixed inset-0 z-[130] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl bg-charcoal border border-white/15 shadow-2xl p-6 relative">
+            <button type="button" onclick="closeInfoModal()"
+                class="absolute top-4 right-4 p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <h3 id="infoModalTitle" class="text-xl font-black text-ambercinema mb-3">About Us</h3>
+            <div id="infoModalBody" class="text-xs sm:text-sm text-gray-300 leading-relaxed space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- Private Admin Modal: Version & Update History -->
+    <div id="updateHistoryModal" class="fixed inset-0 z-[130] hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+        <div class="w-full max-w-2xl max-h-[88vh] flex flex-col rounded-2xl bg-charcoal border border-emerald-500/40 shadow-2xl p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i data-lucide="history" class="w-5 h-5 text-emerald-400"></i>
+                        Update History <span class="text-xs font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Admin Only</span>
+                    </h3>
+                    <p class="text-xs text-gray-400 mt-0.5">Automatic version log with date &amp; time (synced live via Firebase)</p>
+                </div>
+                <button id="closeUpdateHistoryBtn" type="button" class="p-2 rounded-xl hover:bg-white/10 text-gray-400 hover:text-white transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Add Manual Update Note -->
+            <form id="manualVersionForm" class="flex flex-col sm:flex-row gap-2 mb-4 pb-4 border-b border-white/10">
+                <input id="manualVersionNote" type="text" required placeholder="Add custom update note (e.g. Updated banner art)..."
+                    class="flex-1 px-3 py-2 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-400" />
+                <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-obsidian transition shrink-0">
+                    + Log New Version
+                </button>
+            </form>
+
+            <!-- Chronological Version List -->
+            <div id="updateHistoryList" class="flex-1 overflow-y-auto space-y-2.5 pr-1">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Pages & Automatic Version History Engine -->
+    <script>
+        /* -------- 1. Info Pages (About, Privacy, Terms, Contact) -------- */
+        const INFO_PAGES = {
+            about: {
+                title: 'About Us',
+                body: `
+                    <p><strong>Aabhirva Studios & AS Music Production</strong> is an independent music and entertainment platform founded by <strong>Satyavrat</strong>.</p>
+                    <p>We produce, publish, and showcase original Hindi, Odia, Telugu, and Devotional (SanKirtan) music with synchronized lyrics across our production banners: Aabhirva Studios, AS Music Production, Nexora Studios, GMB Entertainments, Music Production Odisha, and SanKirtan.</p>
+                    <p>Our goal is to connect listeners directly with our artists—sAnimesh, sAkass, sAkash, sMadhu, and Naresh Chanda—and deliver seamless real-time music updates.</p>
+                `
+            },
+            privacy: {
+                title: 'Privacy Policy',
+                body: `
+                    <p>Your privacy is important to us at <strong>Aabhirva Studios</strong>. This policy explains how information is handled on our website:</p>
+                    <p><strong>1. Data Collection:</strong> We do not require public visitors to create accounts or share personal information to listen to music or view lyrics.</p>
+                    <p><strong>2. Third-Party Services & Ads:</strong> Our site uses Firebase for real-time catalog syncing and may display third-party advertisements (such as Google AdSense or Adsterra). These services may use cookies to show relevant content and ads.</p>
+                    <p><strong>3. External Links:</strong> Clicking on streaming platforms or social media links redirects you to external websites with their own privacy policies.</p>
+                    <p><strong>4. Updates:</strong> This policy may be updated periodically. Continued use of the site implies acceptance of the latest policy.</p>
+                `
+            },
+            terms: {
+                title: 'Terms of Use',
+                body: `
+                    <p>By accessing <strong>Aabhirva Studios & AS Music Production</strong>, you agree to the following terms:</p>
+                    <p><strong>1. Copyright:</strong> All original songs, synchronized lyrics, artwork, and logos published on this portal belong to Aabhirva Studios and its respective artists/banners unless stated otherwise. Unauthorized re-uploading or commercial redistribution is prohibited.</p>
+                    <p><strong>2. Availability:</strong> We strive to keep the catalog live and updated, but tracks or links may be modified or removed at any time by the site administrators.</p>
+                `
+            },
+            contact: {
+                title: 'Contact Us',
+                body: `
+                    <p>For music collaborations, sponsorships, advertising inquiries, or copyright questions, feel free to reach out to us:</p>
+                    <p><strong>Founder:</strong> Satyavrat</p>
+                    <p><strong>Studio:</strong> Aabhirva Studios & AS Music Production</p>
+                    <p><strong>Email:</strong> <a href="mailto:asmusicproduction0@gmail.com" class="text-cyancinema underline">asmusicproduction0@gmail.com</a></p>
+                    <p>We typically respond within 24–48 hours.</p>
+                `
+            }
+        };
+
+        window.openInfoModal = function(pageKey) {
+            const data = INFO_PAGES[pageKey];
+            if (!data) return;
+            document.getElementById('infoModalTitle').textContent = data.title;
+            document.getElementById('infoModalBody').innerHTML = data.body;
+            const modal = document.getElementById('infoPageModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        };
+
+        window.closeInfoModal = function() {
+            const modal = document.getElementById('infoPageModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        /* -------- 2. Automatic Version & Update History (v0.1 -> auto-increment) -------- */
+        const UPDATE_HISTORY_KEY = 'aabhirva_update_history_v1';
+
+        const DEFAULT_HISTORY = [
+            { version: 'v0.1', date: '21 Dec 2026, 10:00 AM', note: 'Initial launch: Firebase Firestore live sync, Admin Auth & Netlify deployment.' },
+            { version: 'v0.2', date: '21 Dec 2026, 11:30 AM', note: 'Added Cloudinary direct MP3/Cover URL support & permanent Firestore security rules.' },
+            { version: 'v0.3', date: '21 Dec 2026, 01:15 PM', note: 'Added Admin-managed Production House links, SanKirtan (Devotional), header navigation & direct Edit buttons.' },
+            { version: 'v0.4', date: '21 Dec 2026, 02:30 PM', note: 'Added Welcome Page with New Year 2027 countdown, fireworks animation & simple studio theme.' },
+            { version: 'v0.5', date: '21 Dec 2026, 03:45 PM', note: 'Added Artists section (sAnimesh, sAkass, sAkash, sMadhu, Naresh Chanda), Private DOB, Birthday Wish banners, Info Pages (About/Privacy/Terms/Contact) & Automatic Version History.' },
+            { version: 'v0.6', date: '21 Dec 2026, 04:30 PM', note: 'Updated Contact Us email to asmusicproduction0@gmail.com.' }
+        ];
+
+        let updateHistory = [];
+
+        function getFormattedNow() {
+            try {
+                return new Date().toLocaleString('en-IN', {
+                    day: '2-digit', month: 'short', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit', hour12: true
+                });
+            } catch (e) {
+                return new Date().toLocaleString();
+            }
+        }
+
+        function computeNextVersion(list) {
+            if (!list || !list.length) return 'v0.1';
+            const last = list[0].version || 'v0.1';
+            const match = String(last).match(/v(\d+)\.(\d+)/i);
+            if (!match) return 'v0.1';
+            const major = parseInt(match[1], 10);
+            const minor = parseInt(match[2], 10) + 1;
+            return `v${major}.${minor}`;
+        }
+
+        function loadUpdateHistory() {
+            try {
+                const raw = localStorage.getItem(UPDATE_HISTORY_KEY);
+                const parsed = raw ? JSON.parse(raw) : null;
+                updateHistory = (Array.isArray(parsed) && parsed.length) ? parsed : [...DEFAULT_HISTORY].reverse();
+            } catch (e) {
+                updateHistory = [...DEFAULT_HISTORY].reverse();
+            }
+            renderUpdateHistory();
+        }
+
+        function saveUpdateHistoryLocal() {
+            try { localStorage.setItem(UPDATE_HISTORY_KEY, JSON.stringify(updateHistory)); } catch (e) {}
+        }
+
+        function renderUpdateHistory() {
+            const listEl = document.getElementById('updateHistoryList');
+            const badgeEl = document.getElementById('headerVersionBadge');
+            const latestVer = updateHistory[0]?.version || 'v0.1';
+            if (badgeEl) badgeEl.textContent = latestVer;
+            if (!listEl) return;
+
+            listEl.innerHTML = updateHistory.map((item, idx) => `
+                <div class="p-3.5 rounded-xl bg-obsidian/80 border ${idx === 0 ? 'border-emerald-500/40' : 'border-white/10'} flex items-start gap-3">
+                    <span class="px-2 py-0.5 rounded-md font-mono text-xs font-bold shrink-0 ${idx === 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-ambercinema'}">
+                        ${item.version}
+                    </span>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs text-white font-medium leading-relaxed">${item.note}</p>
+                        <p class="text-[10px] font-mono text-gray-400 mt-1 flex items-center gap-1">
+                            <span>🕒</span> ${item.date} ${idx === 0 ? '<span class="ml-1 text-emerald-400 font-bold">• Latest</span>' : ''}
+                        </p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.logSiteUpdate = function(note) {
+            const nextVer = computeNextVersion(updateHistory);
+            const entry = {
+                version: nextVer,
+                date: getFormattedNow(),
+                note: note || 'Website updated by Admin.'
+            };
+            updateHistory.unshift(entry);
+            saveUpdateHistoryLocal();
+            renderUpdateHistory();
+            if (window.firebaseBackend && window.firebaseBackend.saveUpdateHistory) {
+                window.firebaseBackend.saveUpdateHistory(updateHistory).catch(err => console.warn('History sync error:', err));
+            }
+        };
+
+        window.onLiveUpdateHistory = function(list) {
+            if (!Array.isArray(list) || !list.length) return;
+            updateHistory = list;
+            saveUpdateHistoryLocal();
+            renderUpdateHistory();
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadUpdateHistory();
+
+            const modal = document.getElementById('updateHistoryModal');
+            document.getElementById('openUpdateHistoryBtn')?.addEventListener('click', () => {
+                renderUpdateHistory();
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                if (window.lucide) lucide.createIcons();
+            });
+            document.getElementById('closeUpdateHistoryBtn')?.addEventListener('click', () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            });
+            document.getElementById('manualVersionForm')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const inp = document.getElementById('manualVersionNote');
+                const note = (inp?.value || '').trim();
+                if (!note) return;
+                window.logSiteUpdate(note);
+                inp.value = '';
+            });
+        });
     </script>
 </body>
 </html>
