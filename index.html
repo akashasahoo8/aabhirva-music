@@ -453,7 +453,13 @@
                     class="admin-only hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slatepanel hover:bg-white/10 border border-emerald-500/30 text-emerald-300 transition">
                     <i data-lucide="history" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Update History</span>
-                    <span id="headerVersionBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">v0.13</span>
+                    <span id="headerVersionBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">v0.14</span>
+                </button>
+                <button id="openFeedbackInboxBtn" type="button"
+                    class="admin-only hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slatepanel hover:bg-white/10 border border-cyancinema/30 text-cyancinema transition">
+                    <i data-lucide="inbox" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Feedbacks</span>
+                    <span id="feedbackCountBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-cyancinema/15 text-cyancinema">0</span>
                 </button>
                 <button id="openUploadBtn" type="button"
                     class="admin-only hidden items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-ambercinema to-crimsoncinema hover:from-amber-400 hover:to-red-500 text-white shadow-lg shadow-ambercinema/20 transition transform active:scale-95">
@@ -3206,6 +3212,16 @@
             }
         });
 
+        // Real-time Feedbacks Inbox Sync (Firebase Firestore)
+        const fq = query(collection(db, "feedbacks"), orderBy("createdAt", "desc"));
+        onSnapshot(fq, (snapshot) => {
+            const liveFeedbacks = [];
+            snapshot.forEach((d) => liveFeedbacks.push({ id: d.id, ...d.data() }));
+            if (typeof window.onLiveFeedbacksUpdate === "function") {
+                window.onLiveFeedbacksUpdate(liveFeedbacks);
+            }
+        }, (err) => console.warn('Feedbacks snapshot notice:', err));
+
         // Keep Admin UI synced with Firebase Auth session
         onAuthStateChanged(auth, (user) => {
             if (user) {
@@ -3268,6 +3284,18 @@
             },
             async saveSiteBranding(brandingObj) {
                 await setDoc(doc(db, "settings", "siteBranding"), brandingObj, { merge: true });
+            },
+            async saveFeedback(fbObj) {
+                const id = fbObj.id || ('fb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
+                await setDoc(doc(db, "feedbacks", id), {
+                    ...fbObj,
+                    id,
+                    createdAt: fbObj.createdAt || Date.now()
+                });
+                return id;
+            },
+            async deleteFeedback(id) {
+                await deleteDoc(doc(db, "feedbacks", id));
             },
             login: (email, password) => signInWithEmailAndPassword(auth, email, password),
             logout: () => signOut(auth),
@@ -3449,6 +3477,29 @@
         </div>
     </div>
 
+
+    <!-- Private Admin Modal: Live Feedback Inbox (Firebase Firestore) -->
+    <div id="feedbackInboxModal" class="fixed inset-0 z-[135] hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+        <div class="w-full max-w-2xl max-h-[88vh] flex flex-col rounded-2xl bg-charcoal border border-cyancinema/40 shadow-2xl p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i data-lucide="inbox" class="w-5 h-5 text-cyancinema"></i>
+                        Feedback Inbox
+                        <span class="text-xs font-mono px-2 py-0.5 rounded-full bg-cyancinema/15 text-cyancinema border border-cyancinema/30">Admin Only</span>
+                    </h3>
+                    <p class="text-xs text-gray-400 mt-0.5">Live messages saved in Firebase Firestore (never lost even if email is down)</p>
+                </div>
+                <button id="closeFeedbackInboxBtn" type="button" class="p-2 rounded-xl hover:bg-white/10 text-gray-400 hover:text-white transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="feedbackInboxList" class="flex-1 overflow-y-auto space-y-2.5 pr-1">
+                <p class="text-xs text-gray-500 text-center py-8">No feedback messages yet.</p>
+            </div>
+        </div>
+    </div>
+
     <!-- Info Pages & Automatic Version History Engine -->
     <script>
         /* -------- 1. Info Pages (About, Privacy, Terms, Contact) -------- */
@@ -3525,7 +3576,8 @@
             { version: 'v0.10', date: '21 Dec 2026, 06:48 PM', note: 'Added full-year Indian Festival Calendar & Wishes Greeting Cards with Copy Wish and WhatsApp Share.' },
             { version: 'v0.11', date: '21 Dec 2026, 11:16 PM', note: 'Added dedicated Auto-Synced YouTube Topic & Channel Releases section (all 13 channels) and Official Videos (Coming Soon) section.' },
             { version: 'v0.12', date: '21 Dec 2026, 11:46 PM', note: 'Upgraded YouTube Releases to YouTube Data API v3: unlocked all-time (Old + New) releases for all 13 channels with Load More pagination and RSS fallback.' },
-            { version: 'v0.13', date: '22 Dec 2026, 12:01 AM', note: 'Upgraded Feedback system to smooth AJAX submission (FormSubmit.co) with real-time sending status, error handling, and no new tab redirect.' }
+            { version: 'v0.13', date: '22 Dec 2026, 12:01 AM', note: 'Upgraded Feedback system to smooth AJAX submission (FormSubmit.co) with real-time sending status, error handling, and no new tab redirect.' },
+            { version: 'v0.14', date: '22 Dec 2026, 12:11 AM', note: 'Upgraded to Hybrid Feedback System: saves every feedback safely to Firebase Firestore Inbox (Admin Only) + sends background FormSubmit.co email.' }
         ];
 
         let updateHistory = [];
@@ -3708,7 +3760,33 @@
                 fbSubmitBtn.textContent = 'Sending...';
                 if (fbStatus) fbStatus.className = 'hidden';
 
+                const cleanEmail = document.getElementById('fbEmail')?.value.trim() || '';
+                const fbRecord = {
+                    name,
+                    email: cleanEmail || 'Not provided',
+                    message,
+                    date: new Date().toLocaleString('en-IN', {
+                        day: '2-digit', month: 'short', year: 'numeric',
+                        hour: '2-digit', minute: '2-digit', hour12: true
+                    }),
+                    createdAt: Date.now()
+                };
+
+                let savedToFirebase = false;
+                let sentToEmail = false;
+
                 try {
+                    // 1. Primary: Save directly to Firebase Firestore Inbox
+                    if (window.firebaseBackend && typeof window.firebaseBackend.saveFeedback === 'function') {
+                        await window.firebaseBackend.saveFeedback(fbRecord);
+                        savedToFirebase = true;
+                    }
+                } catch (fbErr) {
+                    console.warn('Firebase feedback save warning:', fbErr);
+                }
+
+                try {
+                    // 2. Secondary: Send email via FormSubmit.co (non-blocking)
                     const res = await fetch('https://formsubmit.co/ajax/asmusicproduction0@gmail.com', {
                         method: 'POST',
                         headers: {
@@ -3717,7 +3795,7 @@
                         },
                         body: JSON.stringify({
                             name,
-                            email,
+                            email: cleanEmail || 'not-provided@aabhirva.local',
                             message,
                             _subject: 'New Website Feedback - Aabhirva Studios',
                             _cc: 'aabhirvastudios@gmail.com',
@@ -3725,27 +3803,29 @@
                             _template: 'table'
                         })
                     });
-
                     const data = await res.json();
-
                     if (res.ok && (data.success === 'true' || data.success === true)) {
-                        feedbackForm.reset();
-                        if (fbStatus) {
-                            fbStatus.textContent = 'Feedback sent successfully! Thank you.';
-                            fbStatus.className = 'text-[11px] font-medium text-emerald-400';
-                        }
-                        if (typeof showToast === 'function') {
-                            showToast('Feedback sent! Thank you for supporting Aabhirva Studios.', 'success');
-                        }
-                        setTimeout(() => {
-                            fbModal?.classList.add('hidden');
-                            fbModal?.classList.remove('flex');
-                            if (fbStatus) fbStatus.className = 'hidden';
-                        }, 900);
-                    } else {
-                        throw new Error(data.message || 'Submission failed');
+                        sentToEmail = true;
                     }
-                } catch (err) {
+                } catch (mailErr) {
+                    console.warn('FormSubmit email warning (saved in Firebase):', mailErr);
+                }
+
+                if (savedToFirebase || sentToEmail) {
+                    feedbackForm.reset();
+                    if (fbStatus) {
+                        fbStatus.textContent = 'Feedback sent successfully! Thank you.';
+                        fbStatus.className = 'text-[11px] font-medium text-emerald-400';
+                    }
+                    if (typeof showToast === 'function') {
+                        showToast('Feedback sent! Thank you for supporting Aabhirva Studios.', 'success');
+                    }
+                    setTimeout(() => {
+                        fbModal?.classList.add('hidden');
+                        fbModal?.classList.remove('flex');
+                        if (fbStatus) fbStatus.className = 'hidden';
+                    }, 900);
+                } else {
                     if (fbStatus) {
                         fbStatus.textContent = 'Could not send right now. Please email asmusicproduction0@gmail.com directly.';
                         fbStatus.className = 'text-[11px] font-medium text-red-400';
@@ -3753,11 +3833,10 @@
                     if (typeof showToast === 'function') {
                         showToast('Feedback failed to send. Please try again.', 'warn');
                     }
-                    console.error('Feedback error:', err);
-                } finally {
-                    fbSubmitBtn.disabled = false;
-                    fbSubmitBtn.textContent = 'Send Feedback to Studio Email';
                 }
+
+                fbSubmitBtn.disabled = false;
+                fbSubmitBtn.textContent = 'Send Feedback to Studio Email';
             });
 
             // Artist Photo Upload -> compress to JPEG data URL so it saves live in Firestore
@@ -4342,6 +4421,81 @@
             window.addEventListener('DOMContentLoaded', () => {
                 renderTabs();
                 loadChannelAPI(activeChannelId, false);
+            });
+        })();
+    </script>
+
+    <!-- Admin Feedback Inbox Controller (v0.14) -->
+    <script>
+        (function initFeedbackInbox() {
+            let feedbackItems = [];
+            const modal = document.getElementById('feedbackInboxModal');
+            const listEl = document.getElementById('feedbackInboxList');
+            const badgeEl = document.getElementById('feedbackCountBadge');
+
+            function escapeHtml(str) {
+                return String(str || '').replace(/[&<>"']/g, (m) => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                }[m]));
+            }
+
+            function renderInbox() {
+                if (badgeEl) badgeEl.textContent = String(feedbackItems.length);
+                if (!listEl) return;
+                if (!feedbackItems.length) {
+                    listEl.innerHTML = '<p class="text-xs text-gray-500 text-center py-8">No feedback messages yet.</p>';
+                    return;
+                }
+                listEl.innerHTML = feedbackItems.map(item => `
+                    <div class="p-3.5 rounded-xl bg-obsidian/80 border border-white/10 space-y-1.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-white truncate">${escapeHtml(item.name || 'Anonymous')}</p>
+                                <p class="text-[10px] text-cyancinema truncate">${escapeHtml(item.email || 'Not provided')}</p>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="text-[10px] font-mono text-gray-400">${escapeHtml(item.date || '')}</span>
+                                <button type="button" data-del-fb="${escapeHtml(item.id)}" title="Delete feedback"
+                                    class="del-fb-btn p-1 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-200 leading-relaxed whitespace-pre-wrap">${escapeHtml(item.message || '')}</p>
+                    </div>
+                `).join('');
+
+                listEl.querySelectorAll('.del-fb-btn').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const id = btn.dataset.delFb;
+                        if (window.firebaseBackend && window.firebaseBackend.deleteFeedback) {
+                            try {
+                                await window.firebaseBackend.deleteFeedback(id);
+                                if (typeof showToast === 'function') showToast('Feedback deleted.', 'info');
+                            } catch (e) {
+                                console.warn('Delete feedback error:', e);
+                            }
+                        }
+                    });
+                });
+                if (window.lucide) lucide.createIcons();
+            }
+
+            window.onLiveFeedbacksUpdate = function(list) {
+                if (!Array.isArray(list)) return;
+                feedbackItems = list;
+                renderInbox();
+            };
+
+            document.getElementById('openFeedbackInboxBtn')?.addEventListener('click', () => {
+                renderInbox();
+                modal?.classList.remove('hidden');
+                modal?.classList.add('flex');
+                if (window.lucide) lucide.createIcons();
+            });
+            document.getElementById('closeFeedbackInboxBtn')?.addEventListener('click', () => {
+                modal?.classList.add('hidden');
+                modal?.classList.remove('flex');
             });
         })();
     </script>
