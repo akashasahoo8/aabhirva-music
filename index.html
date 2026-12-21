@@ -41,6 +41,7 @@
             color: #F3F4F6;
             font-family: 'Inter', system-ui, sans-serif;
             overflow-x: hidden;
+            scroll-behavior: smooth;
         }
         /* Custom Scrollbar */
         ::-webkit-scrollbar {
@@ -125,9 +126,136 @@
         .sync-pulse {
             animation: pulseRing 1.4s infinite;
         }
+
+        /* Simple Music-Style Studio Theme Enhancements */
+        body {
+            background: radial-gradient(circle at 12% 10%, rgba(245, 158, 11, 0.11), transparent 38%),
+                        radial-gradient(circle at 88% 12%, rgba(6, 182, 212, 0.08), transparent 38%),
+                        radial-gradient(circle at 50% 92%, rgba(220, 38, 38, 0.06), transparent 42%),
+                        #08090C !important;
+        }
+
+        .studio-card {
+            background: rgba(17, 19, 26, 0.78);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: border-color 0.25s ease, transform 0.25s ease;
+        }
+
+        .studio-card:hover {
+            border-color: rgba(245, 158, 11, 0.35);
+        }
+
+        /* Welcome Page Overlay */
+        #welcomeOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 50% 25%, rgba(245, 158, 11, 0.16), rgba(8, 9, 12, 0.96) 65%);
+            backdrop-filter: blur(10px);
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        #welcomeOverlay.welcome-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        #fireworksCanvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .countdown-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(245, 158, 11, 0.28);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 0.75rem 0.9rem;
+            min-width: 72px;
+        }
+
+        @keyframes floatSoft {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .float-soft {
+            animation: floatSoft 3.5s ease-in-out infinite;
+        }
     </style>
 </head>
 <body class="ambient-glow min-h-screen flex flex-col selection:bg-ambercinema/30 selection:text-white">
+    <!-- Welcome Page Overlay with New Year Countdown & Fireworks -->
+    <div id="welcomeOverlay">
+        <canvas id="fireworksCanvas"></canvas>
+
+        <div class="relative z-10 max-w-xl w-full mx-4 text-center p-7 sm:p-10 rounded-3xl bg-obsidian/70 border border-white/10 shadow-2xl backdrop-blur-xl">
+            <!-- Studio Logo Emblem -->
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-ambercinema via-crimsoncinema to-amber-500 p-[1.5px] shadow-xl shadow-ambercinema/25 float-soft">
+                <div class="w-full h-full rounded-[14px] bg-charcoal flex items-center justify-center p-2">
+                    <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="32,6 56,54 44,54 32,28 20,54 8,54" fill="#F59E0B"/>
+                        <rect x="21" y="38" width="22" height="5" rx="2" fill="#DC2626"/>
+                        <circle cx="32" cy="18" r="3" fill="#FFFFFF"/>
+                    </svg>
+                </div>
+            </div>
+
+            <p class="text-[11px] font-bold uppercase tracking-[0.25em] text-ambercinema mb-2">
+                Aabhirva Studios &amp; AS Music Production
+            </p>
+
+            <h2 id="nyWishHeading" class="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
+                Countdown to New Year <span class="text-ambercinema">2027</span>
+            </h2>
+
+            <p id="nyWishSub" class="text-xs sm:text-sm text-gray-300 mt-2.5 max-w-md mx-auto">
+                Wishing you a musical, joyful &amp; successful New Year! Get ready for fresh Hindi, Odia, Telugu &amp; Devotional releases.
+            </p>
+
+            <!-- Live Countdown Grid -->
+            <div id="nyCountdownGrid" class="grid grid-cols-4 gap-2 sm:gap-3 mt-6 max-w-md mx-auto">
+                <div class="countdown-box">
+                    <div id="cdDays" class="text-xl sm:text-3xl font-black text-white font-mono">00</div>
+                    <div class="text-[10px] uppercase tracking-wider text-gray-400 mt-0.5">Days</div>
+                </div>
+                <div class="countdown-box">
+                    <div id="cdHours" class="text-xl sm:text-3xl font-black text-ambercinema font-mono">00</div>
+                    <div class="text-[10px] uppercase tracking-wider text-gray-400 mt-0.5">Hours</div>
+                </div>
+                <div class="countdown-box">
+                    <div id="cdMinutes" class="text-xl sm:text-3xl font-black text-white font-mono">00</div>
+                    <div class="text-[10px] uppercase tracking-wider text-gray-400 mt-0.5">Mins</div>
+                </div>
+                <div class="countdown-box">
+                    <div id="cdSeconds" class="text-xl sm:text-3xl font-black text-cyancinema font-mono">00</div>
+                    <div class="text-[10px] uppercase tracking-wider text-gray-400 mt-0.5">Secs</div>
+                </div>
+            </div>
+
+            <!-- Enter Button -->
+            <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button id="enterPortalBtn" type="button"
+                    class="w-full sm:w-auto px-7 py-3 rounded-2xl text-sm font-extrabold bg-gradient-to-r from-ambercinema to-amber-500 hover:from-amber-400 hover:to-amber-400 text-obsidian shadow-lg shadow-ambercinema/30 transition transform active:scale-95 flex items-center justify-center gap-2">
+                    <span>Enter Music Portal</span>
+                    <span>→</span>
+                </button>
+            </div>
+
+            <p class="text-[10px] text-gray-500 mt-5">
+                Founded by Satyavrat • Press Enter to explore music &amp; synced lyrics
+            </p>
+        </div>
+    </div>
+
 
     <!-- Hidden Real Audio Element (for uploaded MP3/WAV files) -->
     <audio id="realAudio" preload="metadata"></audio>
@@ -215,13 +343,36 @@
                 </button>
             </div>
         </div>
+        <!-- Clean Section Navigation Bar -->
+        <nav class="border-t border-white/5 bg-charcoal/70 backdrop-blur-md">
+            <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <a href="#home-section" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-ambercinema/15 text-ambercinema border border-ambercinema/30 hover:bg-ambercinema hover:text-obsidian transition shrink-0 flex items-center gap-1.5">
+                    <i data-lucide="home" class="w-3.5 h-3.5"></i> Home
+                </a>
+                <a href="#music-section" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold text-gray-300 hover:bg-white/10 hover:text-white border border-transparent transition shrink-0 flex items-center gap-1.5">
+                    <i data-lucide="music" class="w-3.5 h-3.5"></i> Music
+                </a>
+                <a href="#new-songs-section" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold text-gray-300 hover:bg-white/10 hover:text-white border border-transparent transition shrink-0 flex items-center gap-1.5">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> New Songs
+                </a>
+                <a href="#production-section" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold text-gray-300 hover:bg-white/10 hover:text-white border border-transparent transition shrink-0 flex items-center gap-1.5">
+                    <i data-lucide="clapperboard" class="w-3.5 h-3.5"></i> Production Houses
+                </a>
+                <a href="#analytics-section" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold text-gray-300 hover:bg-white/10 hover:text-white border border-transparent transition shrink-0 flex items-center gap-1.5">
+                    <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> Analysis Report
+                </a>
+                <a href="#arts-section" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold text-gray-300 hover:bg-white/10 hover:text-white border border-transparent transition shrink-0 flex items-center gap-1.5">
+                    <i data-lucide="palette" class="w-3.5 h-3.5"></i> Arts &amp; Covers
+                </a>
+            </div>
+        </nav>
     </header>
 
     <!-- Main Workspace Layout -->
-    <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 pt-5 pb-32 grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <main id="home-section" class="scroll-mt-28 flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 pt-5 pb-32 grid grid-cols-1 lg:grid-cols-12 gap-5">
 
         <!-- Left Sidebar: Catalog / Library -->
-        <aside class="lg:col-span-4 xl:col-span-3 flex flex-col gap-4 order-2 lg:order-1">
+        <aside id="music-section" class="scroll-mt-28 lg:col-span-4 xl:col-span-3 flex flex-col gap-4 order-2 lg:order-1">
             <div class="rounded-2xl bg-charcoal/90 border border-white/10 p-4 flex flex-col h-full lg:max-h-[calc(100vh-195px)] shadow-2xl">
                 <div class="flex items-center justify-between mb-3">
                     <h2 class="text-sm font-bold text-white flex items-center gap-2">
@@ -249,6 +400,7 @@
                     <button data-lang="Hindi" class="lang-chip px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 text-gray-300 hover:bg-white/10 transition shrink-0">Hindi</button>
                     <button data-lang="Telugu" class="lang-chip px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 text-gray-300 hover:bg-white/10 transition shrink-0">Telugu</button>
                     <button data-lang="Odia" class="lang-chip px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 text-gray-300 hover:bg-white/10 transition shrink-0">Odia</button>
+                    <button data-lang="Devotional" class="lang-chip px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 text-gray-300 hover:bg-white/10 transition shrink-0">Devotional</button>
                 </div>
 
                 <!-- Track List -->
@@ -351,7 +503,7 @@
     <!-- Trending, Top Streaming, Latest Songs & Analytics Report -->
     <section class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 pb-8 space-y-6">
         <!-- Highlights: Trending, Top Streaming & Latest Song -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div id="new-songs-section" class="scroll-mt-28 grid grid-cols-1 md:grid-cols-3 gap-4">
             <div class="rounded-2xl bg-charcoal/90 border border-ambercinema/30 p-5 shadow-xl flex items-start gap-4">
                 <div class="w-11 h-11 rounded-xl bg-ambercinema/15 border border-ambercinema/40 flex items-center justify-center text-ambercinema shrink-0">
                     <i data-lucide="flame" class="w-5 h-5"></i>
@@ -387,7 +539,7 @@
         </div>
 
         <!-- Streaming Analytics Report (Daily / Weekly / Monthly / Yearly) -->
-        <div class="rounded-2xl bg-charcoal/90 border border-white/10 p-5 sm:p-6 shadow-2xl space-y-5">
+        <div id="analytics-section" class="scroll-mt-28 rounded-2xl bg-charcoal/90 border border-white/10 p-5 sm:p-6 shadow-2xl space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h3 class="text-sm sm:text-base font-extrabold text-white tracking-wide uppercase flex items-center gap-2">
@@ -433,82 +585,41 @@
 
     <!-- Production Houses & Banners Showcase Strip + Rich Footer -->
     <section class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 pb-32 space-y-6">
-        <!-- Our Production Houses & Banners -->
-        <div class="rounded-2xl bg-charcoal/90 border border-white/10 p-5 sm:p-6 shadow-2xl">
+        <!-- Our Production Houses & Banners (Admin-Managed Links + SanKirtan Devotional) -->
+        <div id="production-section" class="scroll-mt-28 rounded-2xl bg-charcoal/90 border border-white/10 p-5 sm:p-6 shadow-2xl">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
                 <div>
                     <h3 class="text-sm sm:text-base font-extrabold text-white tracking-wide uppercase flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-ambercinema"></span>
                         Our Production Houses &amp; Banners
                     </h3>
-                    <p class="text-xs text-gray-400">Official music &amp; cinematic entertainment labels founded by <span class="text-ambercinema font-semibold">Satyavrat</span></p>
+                    <p class="text-xs text-gray-400">Official music, devotional &amp; cinematic entertainment labels founded by <span class="text-ambercinema font-semibold">Satyavrat</span> — click any banner to open its link</p>
                 </div>
+                <button id="editProductionLinksBtn" type="button"
+                    class="admin-only hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-ambercinema/15 hover:bg-ambercinema/25 border border-ambercinema/30 text-ambercinema transition shrink-0">
+                    <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
+                    Manage Banner Links
+                </button>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-                <!-- 1. Aabhirva Studios -->
-                <div class="rounded-2xl bg-obsidian/80 border border-ambercinema/25 hover:border-ambercinema/60 p-4 flex flex-col items-center text-center transition group">
-                    <div class="w-14 h-14 rounded-xl bg-charcoal border border-ambercinema/30 flex items-center justify-center p-2 mb-2.5 group-hover:scale-105 transition">
-                        <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-                            <polygon points="32,6 56,54 44,54 32,28 20,54 8,54" fill="#F59E0B"/>
-                            <rect x="21" y="38" width="22" height="5" rx="2" fill="#DC2626"/>
-                            <circle cx="32" cy="18" r="3.5" fill="#FFFFFF"/>
-                        </svg>
-                    </div>
-                    <span class="text-xs font-extrabold text-white">Aabhirva Studios</span>
-                    <span class="text-[10px] text-ambercinema mt-0.5">Flagship Banner</span>
-                </div>
+            <div id="productionHousesGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+                <!-- Populated dynamically via JS with Admin-managed links -->
+            </div>
+        </div>
 
-                <!-- 2. AS Music Production -->
-                <div class="rounded-2xl bg-obsidian/80 border border-crimsoncinema/25 hover:border-crimsoncinema/60 p-4 flex flex-col items-center text-center transition group">
-                    <div class="w-14 h-14 rounded-xl bg-charcoal border border-crimsoncinema/30 flex items-center justify-center p-2 mb-2.5 group-hover:scale-105 transition">
-                        <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-                            <circle cx="32" cy="32" r="24" fill="none" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="6 3"/>
-                            <path d="M18 38 V26 M25 44 V20 M32 48 V16 M39 42 V22 M46 36 V28" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
-                            <circle cx="32" cy="32" r="3.5" fill="#F59E0B"/>
-                        </svg>
-                    </div>
-                    <span class="text-xs font-extrabold text-white">AS Music Production</span>
-                    <span class="text-[10px] text-red-400 mt-0.5">Audio &amp; Scoring</span>
+        <!-- Arts & Covers Gallery Section -->
+        <div id="arts-section" class="scroll-mt-28 rounded-2xl bg-charcoal/90 border border-white/10 p-5 sm:p-6 shadow-2xl">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                    <h3 class="text-sm sm:text-base font-extrabold text-white tracking-wide uppercase flex items-center gap-2">
+                        <i data-lucide="palette" class="w-4 h-4 text-cyancinema"></i>
+                        Arts &amp; Release Covers
+                    </h3>
+                    <p class="text-xs text-gray-400">Visual artwork from your latest Hindi, Telugu, Odia &amp; Devotional releases</p>
                 </div>
-
-                <!-- 3. Nexora Studios -->
-                <div class="rounded-2xl bg-obsidian/80 border border-white/10 hover:border-ambercinema/50 p-4 flex flex-col items-center text-center transition group">
-                    <div class="w-14 h-14 rounded-xl bg-charcoal border border-white/15 flex items-center justify-center p-2 mb-2.5 group-hover:scale-105 transition">
-                        <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-                            <polygon points="12,50 12,14 22,14 42,40 42,14 52,14 52,50 42,50 22,24 22,50" fill="#FFFFFF"/>
-                            <line x1="10" y1="54" x2="54" y2="10" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
-                        </svg>
-                    </div>
-                    <span class="text-xs font-extrabold text-white">Nexora Studios</span>
-                    <span class="text-[10px] text-gray-400 mt-0.5">Digital &amp; Visuals</span>
-                </div>
-
-                <!-- 4. GMB Entertainments -->
-                <div class="rounded-2xl bg-obsidian/80 border border-white/10 hover:border-crimsoncinema/50 p-4 flex flex-col items-center text-center transition group">
-                    <div class="w-14 h-14 rounded-xl bg-charcoal border border-white/15 flex items-center justify-center p-2 mb-2.5 group-hover:scale-105 transition">
-                        <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-                            <rect x="8" y="10" width="48" height="44" rx="10" fill="none" stroke="#F59E0B" stroke-width="3"/>
-                            <path d="M22 24 H42 L38 32 L44 40 H20 L26 32 Z" fill="#DC2626"/>
-                            <circle cx="32" cy="32" r="3.5" fill="#FFFFFF"/>
-                        </svg>
-                    </div>
-                    <span class="text-xs font-extrabold text-white">GMB Entertainments</span>
-                    <span class="text-[10px] text-gray-400 mt-0.5">Mass Commercial</span>
-                </div>
-
-                <!-- 5. Music Production Odisha -->
-                <div class="rounded-2xl bg-obsidian/80 border border-white/10 hover:border-ambercinema/50 p-4 flex flex-col items-center text-center transition group col-span-2 sm:col-span-1">
-                    <div class="w-14 h-14 rounded-xl bg-charcoal border border-white/15 flex items-center justify-center p-2 mb-2.5 group-hover:scale-105 transition">
-                        <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-                            <circle cx="32" cy="32" r="22" fill="none" stroke="#F59E0B" stroke-width="3"/>
-                            <path d="M32 10 L36 22 L48 22 L38 30 L42 42 L32 34 L22 42 L26 30 L16 22 L28 22 Z" fill="#DC2626"/>
-                            <circle cx="32" cy="30" r="4.5" fill="#FFFFFF"/>
-                        </svg>
-                    </div>
-                    <span class="text-xs font-extrabold text-white">Music Production Odisha</span>
-                    <span class="text-[10px] text-gray-400 mt-0.5">Regional Heritage</span>
-                </div>
+            </div>
+            <div id="artsGalleryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                <!-- Populated dynamically from tracks -->
             </div>
         </div>
 
@@ -538,6 +649,7 @@
                         <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-white"></span>Nexora Studios</li>
                         <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-ambercinema"></span>GMB Entertainments</li>
                         <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-crimsoncinema"></span>Music Production Odisha</li>
+                        <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>SanKirtan (Devotional)</li>
                     </ul>
                 </div>
 
@@ -693,6 +805,7 @@
                             <option value="Hindi">Hindi</option>
                             <option value="Telugu">Telugu</option>
                             <option value="Odia">Odia</option>
+                            <option value="Devotional">Devotional</option>
                         </select>
                     </div>
                     <div class="sm:col-span-2">
@@ -704,6 +817,7 @@
                             <option value="Nexora Studios">Nexora Studios</option>
                             <option value="GMB Entertainments">GMB Entertainments</option>
                             <option value="Music Production Odisha">Music Production Odisha</option>
+                            <option value="SanKirtan">SanKirtan (Devotional)</option>
                         </select>
                     </div>
                 </div>
@@ -852,6 +966,23 @@
                 <div class="flex justify-end pt-2">
                     <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-ambercinema to-amber-500 text-obsidian hover:from-amber-400 hover:to-amber-400 transition">
                         Save Streaming Links
+                    </button>
+                </div>
+            </form>
+
+            <!-- Production House & Regional Heritage Links Form -->
+            <form id="productionLinksForm" class="space-y-3 pt-5 border-t border-white/10">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-cyancinema flex items-center gap-1.5">
+                    <i data-lucide="clapperboard" class="w-4 h-4"></i>
+                    Production House &amp; Banner Links
+                </h4>
+                <p class="text-[11px] text-gray-400">Add YouTube, Instagram, or website links for each banner. Clicking a banner opens its link.</p>
+                <div id="productionLinksInputs" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Populated via JS -->
+                </div>
+                <div class="flex justify-end pt-2">
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-cyancinema to-ambercinema text-obsidian hover:opacity-90 transition">
+                        Save Banner Links Live
                     </button>
                 </div>
             </form>
@@ -1133,10 +1264,16 @@
                         </div>
                         <span class="text-[10px] font-mono text-gray-500 shrink-0">${formatTime(track.duration)}</span>
                         ${isAdmin ? `
-                            <button type="button" data-delete-id="${track.id}" title="Delete track"
-                                class="delete-track-btn p-1.5 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition shrink-0">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                            </button>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" data-edit-id="${track.id}" title="Edit track"
+                                    class="edit-track-btn p-1.5 rounded-lg text-gray-400 hover:text-ambercinema hover:bg-ambercinema/15 transition">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button type="button" data-delete-id="${track.id}" title="Delete track"
+                                    class="delete-track-btn p-1.5 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
                         ` : ''}
                     </div>
                 `;
@@ -1144,8 +1281,16 @@
 
             listEl.querySelectorAll('.track-row').forEach(row => {
                 row.addEventListener('click', (e) => {
-                    if (e.target.closest('.delete-track-btn')) return;
+                    if (e.target.closest('.delete-track-btn') || e.target.closest('.edit-track-btn')) return;
                     selectTrack(row.dataset.trackId, true);
+                });
+            });
+
+            listEl.querySelectorAll('.edit-track-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const t = tracks.find(x => x.id === btn.dataset.editId);
+                    if (t) openUploadModal(t);
                 });
             });
 
@@ -1444,6 +1589,140 @@
             { id: 'soundcloud', name: 'SoundCloud', icon: 'cloud', color: 'text-orange-500', placeholder: 'https://soundcloud.com/...' }
         ];
 
+
+        const PRODUCTION_LINKS_KEY = 'aabhirva_production_links_v1';
+        let productionLinks = {};
+
+        const PRODUCTION_HOUSES = [
+            {
+                id: 'aabhirva',
+                name: 'Aabhirva Studios',
+                tag: 'Flagship Banner',
+                border: 'border-ambercinema/25 hover:border-ambercinema/60',
+                tagColor: 'text-ambercinema',
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><polygon points="32,6 56,54 44,54 32,28 20,54 8,54" fill="#F59E0B"/><rect x="21" y="38" width="22" height="5" rx="2" fill="#DC2626"/><circle cx="32" cy="18" r="3.5" fill="#FFFFFF"/></svg>`
+            },
+            {
+                id: 'asmusic',
+                name: 'AS Music Production',
+                tag: 'Audio & Scoring',
+                border: 'border-crimsoncinema/25 hover:border-crimsoncinema/60',
+                tagColor: 'text-red-400',
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="24" fill="none" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="6 3"/><path d="M18 38 V26 M25 44 V20 M32 48 V16 M39 42 V22 M46 36 V28" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/><circle cx="32" cy="32" r="3.5" fill="#F59E0B"/></svg>`
+            },
+            {
+                id: 'nexora',
+                name: 'Nexora Studios',
+                tag: 'Digital & Visuals',
+                border: 'border-white/10 hover:border-ambercinema/50',
+                tagColor: 'text-gray-400',
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><polygon points="12,50 12,14 22,14 42,40 42,14 52,14 52,50 42,50 22,24 22,50" fill="#FFFFFF"/><line x1="10" y1="54" x2="54" y2="10" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/></svg>`
+            },
+            {
+                id: 'gmb',
+                name: 'GMB Entertainments',
+                tag: 'Mass Commercial',
+                border: 'border-white/10 hover:border-crimsoncinema/50',
+                tagColor: 'text-gray-400',
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="10" width="48" height="44" rx="10" fill="none" stroke="#F59E0B" stroke-width="3"/><path d="M22 24 H42 L38 32 L44 40 H20 L26 32 Z" fill="#DC2626"/><circle cx="32" cy="32" r="3.5" fill="#FFFFFF"/></svg>`
+            },
+            {
+                id: 'odisha',
+                name: 'Music Production Odisha',
+                tag: 'Regional Heritage',
+                border: 'border-white/10 hover:border-ambercinema/50',
+                tagColor: 'text-gray-400',
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="22" fill="none" stroke="#F59E0B" stroke-width="3"/><path d="M32 10 L36 22 L48 22 L38 30 L42 42 L32 34 L22 42 L26 30 L16 22 L28 22 Z" fill="#DC2626"/><circle cx="32" cy="30" r="4.5" fill="#FFFFFF"/></svg>`
+            },
+            {
+                id: 'sankirtan',
+                name: 'SanKirtan',
+                tag: 'Devotional',
+                border: 'border-amber-400/30 hover:border-amber-400/80',
+                tagColor: 'text-amber-300',
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><path d="M32 10 C38 22 46 28 46 38 A14 14 0 0 1 18 38 C18 28 26 22 32 10 Z" fill="#F59E0B"/><path d="M32 24 C35 30 39 34 39 40 A7 7 0 0 1 25 40 C25 34 29 30 32 24 Z" fill="#DC2626"/><circle cx="32" cy="40" r="2.5" fill="#FFFFFF"/></svg>`
+            }
+        ];
+
+        function loadProductionLinks() {
+            try {
+                const raw = localStorage.getItem(PRODUCTION_LINKS_KEY);
+                productionLinks = raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                productionLinks = {};
+            }
+        }
+
+        function saveProductionLinks() {
+            try {
+                localStorage.setItem(PRODUCTION_LINKS_KEY, JSON.stringify(productionLinks));
+            } catch (e) {}
+        }
+
+        function renderProductionHouses() {
+            const grid = document.getElementById('productionHousesGrid');
+            if (!grid) return;
+            grid.innerHTML = PRODUCTION_HOUSES.map(h => {
+                const url = (productionLinks[h.id] || '').trim();
+                const hasUrl = Boolean(url);
+                return `
+                    <a href="${hasUrl ? url : '#'}"
+                       data-prod-id="${h.id}"
+                       data-prod-name="${h.name}"
+                       ${hasUrl ? 'target="_blank" rel="noopener noreferrer"' : ''}
+                       class="prod-house-card rounded-2xl bg-obsidian/80 border ${h.border} p-4 flex flex-col items-center text-center transition group relative cursor-pointer">
+                        ${hasUrl ? '<span class="absolute top-2.5 right-2.5 text-ambercinema/70 group-hover:text-ambercinema"><i data-lucide="external-link" class="w-3 h-3"></i></span>' : ''}
+                        <div class="w-14 h-14 rounded-xl bg-charcoal border border-white/10 flex items-center justify-center p-2 mb-2.5 group-hover:scale-105 transition">
+                            ${h.svg}
+                        </div>
+                        <span class="text-xs font-extrabold text-white">${h.name}</span>
+                        <span class="text-[10px] ${h.tagColor} mt-0.5">${h.tag}</span>
+                    </a>
+                `;
+            }).join('');
+
+            grid.querySelectorAll('.prod-house-card').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    const url = (productionLinks[card.dataset.prodId] || '').trim();
+                    if (!url) {
+                        e.preventDefault();
+                        showToast(`${card.dataset.prodName} link hasn't been added yet.`, 'info');
+                    }
+                });
+            });
+            lucide.createIcons();
+        }
+
+        function renderArtsGallery() {
+            const grid = document.getElementById('artsGalleryGrid');
+            if (!grid) return;
+            if (!tracks.length) {
+                grid.innerHTML = `<p class="text-xs text-gray-500 col-span-full">No artwork yet.</p>`;
+                return;
+            }
+            grid.innerHTML = tracks.map(t => {
+                const cover = sessionCoverUrls.get(t.id) || t.coverUrl;
+                return `
+                    <div data-art-track-id="${t.id}" class="art-card group relative rounded-xl overflow-hidden bg-obsidian border border-white/10 hover:border-ambercinema/50 cursor-pointer transition">
+                        <div class="aspect-square w-full overflow-hidden">
+                            <img src="${cover}" onerror="this.src='https://placehold.co/300x300/11131A/F59E0B?text=AS'"
+                                 alt="${t.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                        </div>
+                        <div class="p-2 bg-charcoal/95">
+                            <p class="text-[11px] font-bold text-white truncate">${t.title}</p>
+                            <p class="text-[10px] text-gray-400 truncate">${t.productionHouse || 'Aabhirva Studios'}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            grid.querySelectorAll('.art-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    selectTrack(card.dataset.artTrackId, true);
+                    document.getElementById('home-section')?.scrollIntoView({ behavior: 'smooth' });
+                });
+            });
+        }
+
         let streamingLinks = {};
         let activeReportPeriod = 'daily';
 
@@ -1615,6 +1894,18 @@
                         class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-ambercinema" />
                 </div>
             `).join('');
+
+            const prodInputsWrap = document.getElementById('productionLinksInputs');
+            if (prodInputsWrap) {
+                prodInputsWrap.innerHTML = PRODUCTION_HOUSES.map(h => `
+                    <div>
+                        <label class="block text-[11px] font-medium text-gray-300 mb-1">${h.name} <span class="text-gray-500">(${h.tag})</span></label>
+                        <input type="url" data-prod-input="${h.id}" value="${(productionLinks[h.id] || '').replace(/"/g, '&quot;')}"
+                            placeholder="https://youtube.com/... or website link"
+                            class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-cyancinema" />
+                    </div>
+                `).join('');
+            }
 
             document.getElementById('changePasswordForm').reset();
             document.getElementById('changePwError').classList.add('hidden');
@@ -1817,6 +2108,27 @@
             // Admin Settings Modal (Streaming Links & Change Password)
             document.getElementById('openSettingsBtn').addEventListener('click', openAdminSettingsModal);
             document.getElementById('footerEditLinksBtn').addEventListener('click', openAdminSettingsModal);
+            const editProdBtn = document.getElementById('editProductionLinksBtn');
+            if (editProdBtn) editProdBtn.addEventListener('click', openAdminSettingsModal);
+
+            const prodForm = document.getElementById('productionLinksForm');
+            if (prodForm) {
+                prodForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    document.querySelectorAll('[data-prod-input]').forEach(input => {
+                        const id = input.dataset.prodInput;
+                        const val = input.value.trim();
+                        if (val) productionLinks[id] = val;
+                        else delete productionLinks[id];
+                    });
+                    saveProductionLinks();
+                    renderProductionHouses();
+                    if (window.firebaseBackend) {
+                        window.firebaseBackend.saveProductionLinks(productionLinks).catch(err => console.warn('Prod links sync error:', err));
+                    }
+                    showToast('Production house links saved live for everyone!', 'success');
+                });
+            }
             document.getElementById('closeSettingsModal').addEventListener('click', closeAdminSettingsModal);
 
             document.getElementById('streamingLinksForm').addEventListener('submit', (e) => {
@@ -2015,6 +2327,9 @@
             loadTracksFromStorage();
             loadStreamingLinks();
             renderStreamingPlatforms();
+            loadProductionLinks();
+            renderProductionHouses();
+            renderArtsGallery();
             renderAnalyticsReport();
             bindEvents();
             applyAdminUI();
@@ -2029,12 +2344,20 @@
             saveTracksToStorage();
             renderTrackList();
             renderAnalyticsReport();
+            renderArtsGallery();
             if (!activeTrackId || !tracks.some(t => t.id === activeTrackId)) {
                 selectTrack(tracks[0].id, false);
             } else {
                 const current = getActiveTrack();
                 if (current) renderLyrics(current);
             }
+        };
+
+        window.onLiveProductionLinksUpdate = function(linksObj) {
+            if (!linksObj || typeof linksObj !== 'object') return;
+            productionLinks = linksObj;
+            saveProductionLinks();
+            renderProductionHouses();
         };
 
         window.onLiveLinksUpdate = function(linksObj) {
@@ -2088,6 +2411,13 @@
             }
         });
 
+        // Real-time Production House Links Sync
+        onSnapshot(doc(db, "settings", "productionLinks"), (docSnap) => {
+            if (docSnap.exists() && typeof window.onLiveProductionLinksUpdate === "function") {
+                window.onLiveProductionLinksUpdate(docSnap.data());
+            }
+        });
+
         // Keep Admin UI synced with Firebase Auth session
         onAuthStateChanged(auth, (user) => {
             if (user) {
@@ -2111,10 +2441,143 @@
             async saveStreamingLinks(linksObj) {
                 await setDoc(doc(db, "settings", "streamingLinks"), linksObj, { merge: true });
             },
+            async saveProductionLinks(linksObj) {
+                await setDoc(doc(db, "settings", "productionLinks"), linksObj, { merge: true });
+            },
             login: (email, password) => signInWithEmailAndPassword(auth, email, password),
             logout: () => signOut(auth),
             onAuth: (cb) => onAuthStateChanged(auth, cb)
         };
+    </script>
+
+    <!-- Welcome Page: Live New Year 2027 Countdown & Fireworks Animation -->
+    <script>
+        (function initWelcomeNewYear() {
+            const overlay = document.getElementById('welcomeOverlay');
+            const enterBtn = document.getElementById('enterPortalBtn');
+            const canvas = document.getElementById('fireworksCanvas');
+            if (!overlay || !enterBtn || !canvas) return;
+
+            // 1. Live Countdown to Jan 1, 2027 00:00:00
+            const targetYear = 2027;
+            const targetTime = new Date(`${targetYear}-01-01T00:00:00`).getTime();
+            const elDays = document.getElementById('cdDays');
+            const elHours = document.getElementById('cdHours');
+            const elMins = document.getElementById('cdMinutes');
+            const elSecs = document.getElementById('cdSeconds');
+            const wishHeading = document.getElementById('nyWishHeading');
+            const wishSub = document.getElementById('nyWishSub');
+
+            function updateCountdown() {
+                const now = Date.now();
+                const diff = targetTime - now;
+
+                if (diff <= 0) {
+                    if (wishHeading) wishHeading.innerHTML = `Happy New Year <span class="text-ambercinema">${targetYear}!</span> 🎉`;
+                    if (wishSub) wishSub.textContent = `Welcome to a brand new year of music, devotion & creativity from Aabhirva Studios & AS Music Production.`;
+                    if (elDays) elDays.textContent = '00';
+                    if (elHours) elHours.textContent = '00';
+                    if (elMins) elMins.textContent = '00';
+                    if (elSecs) elSecs.textContent = '00';
+                    return;
+                }
+
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const mins = Math.floor((diff / (1000 * 60)) % 60);
+                const secs = Math.floor((diff / 1000) % 60);
+
+                if (elDays) elDays.textContent = String(days).padStart(2, '0');
+                if (elHours) elHours.textContent = String(hours).padStart(2, '0');
+                if (elMins) elMins.textContent = String(mins).padStart(2, '0');
+                if (elSecs) elSecs.textContent = String(secs).padStart(2, '0');
+            }
+
+            updateCountdown();
+            const cdInterval = setInterval(updateCountdown, 1000);
+
+            // 2. Smooth Golden & Cyan Fireworks Canvas Animation
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            let animId = null;
+            let running = true;
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            const colors = ['#F59E0B', '#FCD34D', '#06B6D4', '#DC2626', '#FFFFFF'];
+
+            function createBurst(x, y) {
+                const count = 28;
+                for (let i = 0; i < count; i++) {
+                    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+                    const speed = 1.5 + Math.random() * 3.8;
+                    particles.push({
+                        x,
+                        y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        alpha: 1,
+                        size: 1.5 + Math.random() * 2,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        decay: 0.012 + Math.random() * 0.012
+                    });
+                }
+            }
+
+            // Launch gentle bursts periodically
+            const burstTimer = setInterval(() => {
+                if (!running) return;
+                const x = canvas.width * (0.15 + Math.random() * 0.7);
+                const y = canvas.height * (0.12 + Math.random() * 0.45);
+                createBurst(x, y);
+            }, 1150);
+
+            createBurst(canvas.width * 0.3, canvas.height * 0.25);
+            createBurst(canvas.width * 0.7, canvas.height * 0.22);
+
+            function animate() {
+                if (!running) return;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.035; // gentle gravity
+                    p.alpha -= p.decay;
+
+                    if (p.alpha <= 0) {
+                        particles.splice(i, 1);
+                        continue;
+                    }
+
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+                animId = requestAnimationFrame(animate);
+            }
+            animate();
+
+            // 3. Close Welcome Overlay cleanly
+            function enterPortal() {
+                overlay.classList.add('welcome-hidden');
+                running = false;
+                clearInterval(burstTimer);
+                clearInterval(cdInterval);
+                if (animId) cancelAnimationFrame(animId);
+            }
+
+            enterBtn.addEventListener('click', enterPortal);
+        })();
     </script>
 </body>
 </html>
