@@ -453,7 +453,7 @@
                     class="admin-only hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slatepanel hover:bg-white/10 border border-emerald-500/30 text-emerald-300 transition">
                     <i data-lucide="history" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Update History</span>
-                    <span id="headerVersionBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">v0.12</span>
+                    <span id="headerVersionBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">v0.13</span>
                 </button>
                 <button id="openUploadBtn" type="button"
                     class="admin-only hidden items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-ambercinema to-crimsoncinema hover:from-amber-400 hover:to-red-500 text-white shadow-lg shadow-ambercinema/20 transition transform active:scale-95">
@@ -3524,7 +3524,8 @@
             { version: 'v0.9', date: '21 Dec 2026, 06:35 PM', note: 'Clean minimal theme, Dark/Light mode toggle, Desktop/Mobile view toggle, English language chip + wrapped mobile languages, Admin-editable Website Name & Logo, and AI Saathi assistant.' },
             { version: 'v0.10', date: '21 Dec 2026, 06:48 PM', note: 'Added full-year Indian Festival Calendar & Wishes Greeting Cards with Copy Wish and WhatsApp Share.' },
             { version: 'v0.11', date: '21 Dec 2026, 11:16 PM', note: 'Added dedicated Auto-Synced YouTube Topic & Channel Releases section (all 13 channels) and Official Videos (Coming Soon) section.' },
-            { version: 'v0.12', date: '21 Dec 2026, 11:46 PM', note: 'Upgraded YouTube Releases to YouTube Data API v3: unlocked all-time (Old + New) releases for all 13 channels with Load More pagination and RSS fallback.' }
+            { version: 'v0.12', date: '21 Dec 2026, 11:46 PM', note: 'Upgraded YouTube Releases to YouTube Data API v3: unlocked all-time (Old + New) releases for all 13 channels with Load More pagination and RSS fallback.' },
+            { version: 'v0.13', date: '22 Dec 2026, 12:01 AM', note: 'Upgraded Feedback system to smooth AJAX submission (FormSubmit.co) with real-time sending status, error handling, and no new tab redirect.' }
         ];
 
         let updateHistory = [];
@@ -3646,26 +3647,25 @@
             </h3>
             <p class="text-xs text-gray-400 mb-4">Your message goes directly to our studio email.</p>
 
-            <form id="feedbackForm" action="https://formsubmit.co/asmusicproduction0@gmail.com" method="POST" target="_blank" class="space-y-3">
-                <input type="hidden" name="_subject" value="New Website Feedback - Aabhirva Studios" />
-                <input type="hidden" name="_cc" value="aabhirvastudios@gmail.com" />
-                <input type="hidden" name="_captcha" value="false" />
+            <form id="feedbackForm" class="space-y-3">
                 <div>
-                    <label class="block text-xs font-medium text-gray-300 mb-1">Your Name</label>
-                    <input type="text" name="name" required placeholder="Enter your name"
+                    <label class="block text-xs font-medium text-gray-300 mb-1">Your Name *</label>
+                    <input id="fbName" type="text" name="name" required placeholder="Enter your name"
                         class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-cyancinema" />
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-gray-300 mb-1">Your Email (Optional)</label>
-                    <input type="email" name="email" placeholder="you@example.com"
+                    <input id="fbEmail" type="email" name="email" placeholder="you@example.com"
                         class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-cyancinema" />
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-gray-300 mb-1">Feedback / Message *</label>
-                    <textarea name="message" rows="4" required placeholder="Share your thoughts, song requests, or suggestions..."
+                    <textarea id="fbMessage" name="message" rows="4" required placeholder="Share your thoughts, song requests, or suggestions..."
                         class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-cyancinema"></textarea>
                 </div>
-                <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-cyancinema to-ambercinema text-obsidian hover:opacity-90 transition">
+                <p id="feedbackStatus" class="hidden text-[11px] font-medium"></p>
+                <button id="fbSubmitBtn" type="submit"
+                    class="w-full py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-cyancinema to-ambercinema text-obsidian hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed">
                     Send Feedback to Studio Email
                 </button>
             </form>
@@ -3685,12 +3685,79 @@
                 fbModal?.classList.add('hidden');
                 fbModal?.classList.remove('flex');
             });
-            document.getElementById('feedbackForm')?.addEventListener('submit', () => {
-                setTimeout(() => {
-                    fbModal?.classList.add('hidden');
-                    fbModal?.classList.remove('flex');
-                    if (typeof showToast === 'function') showToast('Feedback sent! Thank you for supporting Aabhirva Studios.', 'success');
-                }, 400);
+            const feedbackForm = document.getElementById('feedbackForm');
+            const fbSubmitBtn = document.getElementById('fbSubmitBtn');
+            const fbStatus = document.getElementById('feedbackStatus');
+
+            feedbackForm?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const name = document.getElementById('fbName')?.value.trim() || '';
+                const email = document.getElementById('fbEmail')?.value.trim() || 'not-provided@aabhirva.local';
+                const message = document.getElementById('fbMessage')?.value.trim() || '';
+
+                if (!name || !message) {
+                    if (fbStatus) {
+                        fbStatus.textContent = 'Please enter both your name and message.';
+                        fbStatus.className = 'text-[11px] font-medium text-red-400';
+                    }
+                    return;
+                }
+
+                fbSubmitBtn.disabled = true;
+                fbSubmitBtn.textContent = 'Sending...';
+                if (fbStatus) fbStatus.className = 'hidden';
+
+                try {
+                    const res = await fetch('https://formsubmit.co/ajax/asmusicproduction0@gmail.com', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            name,
+                            email,
+                            message,
+                            _subject: 'New Website Feedback - Aabhirva Studios',
+                            _cc: 'aabhirvastudios@gmail.com',
+                            _captcha: 'false',
+                            _template: 'table'
+                        })
+                    });
+
+                    const data = await res.json();
+
+                    if (res.ok && (data.success === 'true' || data.success === true)) {
+                        feedbackForm.reset();
+                        if (fbStatus) {
+                            fbStatus.textContent = 'Feedback sent successfully! Thank you.';
+                            fbStatus.className = 'text-[11px] font-medium text-emerald-400';
+                        }
+                        if (typeof showToast === 'function') {
+                            showToast('Feedback sent! Thank you for supporting Aabhirva Studios.', 'success');
+                        }
+                        setTimeout(() => {
+                            fbModal?.classList.add('hidden');
+                            fbModal?.classList.remove('flex');
+                            if (fbStatus) fbStatus.className = 'hidden';
+                        }, 900);
+                    } else {
+                        throw new Error(data.message || 'Submission failed');
+                    }
+                } catch (err) {
+                    if (fbStatus) {
+                        fbStatus.textContent = 'Could not send right now. Please email asmusicproduction0@gmail.com directly.';
+                        fbStatus.className = 'text-[11px] font-medium text-red-400';
+                    }
+                    if (typeof showToast === 'function') {
+                        showToast('Feedback failed to send. Please try again.', 'warn');
+                    }
+                    console.error('Feedback error:', err);
+                } finally {
+                    fbSubmitBtn.disabled = false;
+                    fbSubmitBtn.textContent = 'Send Feedback to Studio Email';
+                }
             });
 
             // Artist Photo Upload -> compress to JPEG data URL so it saves live in Firestore
