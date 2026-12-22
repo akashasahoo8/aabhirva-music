@@ -464,7 +464,7 @@
                     class="admin-only hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slatepanel hover:bg-white/10 border border-emerald-500/30 text-emerald-300 transition">
                     <i data-lucide="history" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Update History</span>
-                    <span id="headerVersionBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">v0.16</span>
+                    <span id="headerVersionBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">v0.18</span>
                 </button>
                 <button id="openFeedbackInboxBtn" type="button"
                     class="admin-only hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slatepanel hover:bg-white/10 border border-cyancinema/30 text-cyancinema transition">
@@ -889,7 +889,7 @@
                         <i data-lucide="radio" class="w-4 h-4 text-red-500"></i>
                         Auto-Synced Topic &amp; Channel Releases
                     </h3>
-                    <p class="text-xs text-gray-400">All-time releases (Old + New) auto-synced directly from all 13 Aabhirva Studios &amp; Artist YouTube channels</p>
+                    <p class="text-xs text-gray-400">All-time releases (Old + New) auto-synced directly from all 14 Aabhirva Studios &amp; Artist YouTube channels</p>
                 </div>
                 <a id="activeYtChannelLink" href="https://youtube.com/channel/UCKaYHdSkK_-yGQZCMrAHufQ" target="_blank" rel="noopener noreferrer"
                     class="px-3.5 py-1.5 rounded-xl text-[11px] font-bold bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 transition shrink-0 flex items-center gap-1.5">
@@ -955,31 +955,29 @@
                 <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/53f566f1877723d04817c22028a4aaa7"></script>
                 <div id="container-53f566f1877723d04817c22028a4aaa7"></div>
             </div>
-            <!-- 2. Banner 300x250 & 3. Banner 728x90 (Responsive) -->
+            <!-- 2. Banner 300x250 & 3. Banner 728x90 (Isolated srcdoc iframes) -->
             <div class="flex flex-col lg:flex-row items-center justify-center gap-4">
                 <div class="w-[300px] h-[250px] overflow-hidden rounded-xl bg-obsidian/60 border border-white/5 flex items-center justify-center">
-                    <script>
-                      atOptions = {
-                        'key' : '76f8a7adf48403543fd54e1ef863b19e',
-                        'format' : 'iframe',
-                        'height' : 250,
-                        'width' : 300,
-                        'params' : {}
-                      };
-                    </script>
-                    <script data-cfasync="false" src="https://bauval.org/22/76f8a7adf48403543fd54e1ef863b19e"></script>
+                    <iframe
+                      title="Adsterra 300x250"
+                      width="300"
+                      height="250"
+                      scrolling="no"
+                      frameborder="0"
+                      style="border:0;overflow:hidden;width:300px;height:250px;"
+                      srcdoc='<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;}</style></head><body><script>atOptions={"key":"76f8a7adf48403543fd54e1ef863b19e","format":"iframe","height":250,"width":300,"params":{}};</script><script data-cfasync="false" src="https://bauval.org/22/76f8a7adf48403543fd54e1ef863b19e"></script></body></html>'>
+                    </iframe>
                 </div>
                 <div class="hidden md:flex w-[728px] max-w-full h-[90px] overflow-hidden rounded-xl bg-obsidian/60 border border-white/5 items-center justify-center">
-                    <script>
-                      atOptions = {
-                        'key' : '64e6d70b62c82afbf94b6bb70aae9b4f',
-                        'format' : 'iframe',
-                        'height' : 90,
-                        'width' : 728,
-                        'params' : {}
-                      };
-                    </script>
-                    <script data-cfasync="false" src="https://bauval.org/22/64e6d70b62c82afbf94b6bb70aae9b4f"></script>
+                    <iframe
+                      title="Adsterra 728x90"
+                      width="728"
+                      height="90"
+                      scrolling="no"
+                      frameborder="0"
+                      style="border:0;overflow:hidden;max-width:100%;width:728px;height:90px;"
+                      srcdoc='<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;}</style></head><body><script>atOptions={"key":"64e6d70b62c82afbf94b6bb70aae9b4f","format":"iframe","height":90,"width":728,"params":{}};</script><script data-cfasync="false" src="https://bauval.org/22/64e6d70b62c82afbf94b6bb70aae9b4f"></script></body></html>'>
+                    </iframe>
                 </div>
             </div>
         </div>
@@ -3636,7 +3634,9 @@
             { version: 'v0.13', date: '22 Dec 2026, 12:01 AM', note: 'Upgraded Feedback system to smooth AJAX submission (FormSubmit.co) with real-time sending status, error handling, and no new tab redirect.' },
             { version: 'v0.14', date: '22 Dec 2026, 12:11 AM', note: 'Upgraded to Hybrid Feedback System: saves every feedback safely to Firebase Firestore Inbox (Admin Only) + sends background FormSubmit.co email.' },
             { version: 'v0.15', date: '22 Dec 2026, 12:33 AM', note: 'Integrated all 4 Adsterra ad units (Native Banner, 300x250 Banner, 728x90 Leaderboard Banner, and Social Bar) cleanly without disrupting playback.' },
-            { version: 'v0.16', date: '22 Dec 2026, 12:41 AM', note: 'Enhanced Admin Site Branding with smooth pop-in animation, live logo preview, and Welcome screen name/logo sync.' }
+            { version: 'v0.16', date: '22 Dec 2026, 12:41 AM', note: 'Enhanced Admin Site Branding with smooth pop-in animation, live logo preview, and Welcome screen name/logo sync.' },
+            { version: 'v0.17', date: '22 Dec 2026, 08:44 AM', note: 'Added YouTube channel UCV_wlaBRULY7qg8U9s6bgDg to the auto-synced releases list (now 14 channels).' },
+            { version: 'v0.18', date: '22 Dec 2026, 08:48 AM', note: 'Isolated Adsterra 300x250 and 728x90 banners inside srcdoc iframes to prevent atOptions overwrite conflicts.' }
         ];
 
         let updateHistory = [];
@@ -4356,7 +4356,8 @@
                 { name: 'Music Production Odisha', id: 'UCQmlYu2acu1n83I8YtIGf_w' },
                 { name: 'AS Music Production (Alt)', id: 'UCHEDpB6xb5iK0Tib0lrnsVA' },
                 { name: 'SanKirtan Topic', id: 'UCQE8GPboVksAY0fs21B7J7A' },
-                { name: 'Nexora Studios', id: 'UCfw--Uq4TO37h0ErZq4AuZw' }
+                { name: 'Nexora Studios', id: 'UCfw--Uq4TO37h0ErZq4AuZw' },
+                { name: 'Aabhirva Channel (New)', id: 'UCV_wlaBRULY7qg8U9s6bgDg' }
             ];
 
             const tabsEl = document.getElementById('ytChannelTabs');
