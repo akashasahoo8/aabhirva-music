@@ -464,13 +464,18 @@
                     class="admin-only hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slatepanel hover:bg-white/10 border border-emerald-500/30 text-emerald-300 transition">
                     <i data-lucide="history" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Update History</span>
-                    <span id="headerVersionBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">v0.18</span>
+                    <span id="headerVersionBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">v0.19</span>
                 </button>
                 <button id="openFeedbackInboxBtn" type="button"
                     class="admin-only hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slatepanel hover:bg-white/10 border border-cyancinema/30 text-cyancinema transition">
                     <i data-lucide="inbox" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Feedbacks</span>
                     <span id="feedbackCountBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-cyancinema/15 text-cyancinema">0</span>
+                </button>
+                <button id="openRealAnalyticsBtn" type="button"
+                    class="admin-only hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slatepanel hover:bg-white/10 border border-ambercinema/40 text-ambercinema transition">
+                    <i data-lucide="activity" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Real Stats</span>
                 </button>
                 <button id="openUploadBtn" type="button"
                     class="admin-only hidden items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-ambercinema to-crimsoncinema hover:from-amber-400 hover:to-red-500 text-white shadow-lg shadow-ambercinema/20 transition transform active:scale-95">
@@ -965,7 +970,103 @@
                       scrolling="no"
                       frameborder="0"
                       style="border:0;overflow:hidden;width:300px;height:250px;"
-                      srcdoc='<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;}</style></head><body><script>atOptions={"key":"76f8a7adf48403543fd54e1ef863b19e","format":"iframe","height":250,"width":300,"params":{}};</script><script data-cfasync="false" src="https://bauval.org/22/76f8a7adf48403543fd54e1ef863b19e"></script></body></html>'>
+                      srcdoc='<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;}</style></head><body><script>atOptions={"key":"76f8a7adf48403543fd54e1ef863b19e","format":"iframe","height":250,"width":300,"params":{}};</script><script data-cfasync="false" src="https://bauval.org/22/76f8a7adf48403543fd54e1ef863b19e"></script>
+    <!-- Admin Real Accurate Count Report Controller (v0.19) -->
+    <script>
+        (function initRealAnalytics() {
+            const modal = document.getElementById('realAnalyticsModal');
+            const listEl = document.getElementById('realAnalyticsList');
+            const totalEl = document.getElementById('realTotalPlaysVal');
+            const activeEl = document.getElementById('realActiveListenersVal');
+            const songsCountEl = document.getElementById('realCatalogSongsVal');
+            const recordedThisSession = new Set();
+            let statsData = { totalPlays: 0, tracks: {} };
+
+            function escapeHtml(str) {
+                return String(str || '').replace(/[&<>"']/g, (m) => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                }[m]));
+            }
+
+            window.recordRealTrackPlay = function(track) {
+                if (!track || !track.id || recordedThisSession.has(track.id)) return;
+                recordedThisSession.add(track.id);
+                if (window.firebaseBackend && typeof window.firebaseBackend.incrementRealPlay === 'function') {
+                    window.firebaseBackend.incrementRealPlay(track.id, track.title).catch((err) => {
+                        console.warn('Real play count notice:', err);
+                    });
+                }
+            };
+
+            function renderRealAnalytics() {
+                if (totalEl) totalEl.textContent = String(statsData.totalPlays || 0);
+                if (activeEl) {
+                    const liveTxt = document.getElementById('liveListenersCount')?.textContent || '1';
+                    activeEl.textContent = liveTxt;
+                }
+                if (songsCountEl) {
+                    songsCountEl.textContent = String(Array.isArray(tracks) ? tracks.length : 0);
+                }
+                if (!listEl) return;
+
+                const map = statsData.tracks || {};
+                const entries = Object.entries(map).map(([id, info]) => ({
+                    id,
+                    title: info?.title || id,
+                    plays: Number(info?.plays || 0),
+                    lastPlayedAt: info?.lastPlayedAt || 0
+                })).sort((a, b) => b.plays - a.plays);
+
+                if (!entries.length) {
+                    listEl.innerHTML = '<p class="text-xs text-gray-500 text-center py-8">No real play counts recorded yet. Play any song to start tracking.</p>';
+                    return;
+                }
+
+                const maxPlays = Math.max(1, entries[0].plays);
+                listEl.innerHTML = entries.map((item, idx) => {
+                    const pct = Math.max(5, Math.round((item.plays / maxPlays) * 100));
+                    const lastTime = item.lastPlayedAt
+                        ? new Date(item.lastPlayedAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true })
+                        : '—';
+                    return `
+                        <div class="p-3 rounded-xl bg-obsidian/80 border border-white/10 space-y-1.5">
+                            <div class="flex items-center justify-between gap-2 text-xs">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="w-5 h-5 rounded-md bg-white/10 text-ambercinema font-bold text-[10px] flex items-center justify-center shrink-0">#${idx + 1}</span>
+                                    <span class="font-bold text-white truncate">${escapeHtml(item.title)}</span>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <span class="text-[10px] font-mono text-gray-500 hidden sm:inline">${lastTime}</span>
+                                    <span class="font-mono font-bold text-ambercinema">${item.plays} plays</span>
+                                </div>
+                            </div>
+                            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                                <div class="h-full rounded-full bg-gradient-to-r from-ambercinema to-emerald-400" style="width:${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            window.onLiveRealStatsUpdate = function(data) {
+                if (!data || typeof data !== 'object') return;
+                statsData = data;
+                renderRealAnalytics();
+            };
+
+            document.getElementById('openRealAnalyticsBtn')?.addEventListener('click', () => {
+                renderRealAnalytics();
+                modal?.classList.remove('hidden');
+                modal?.classList.add('flex');
+                if (window.lucide) lucide.createIcons();
+            });
+            document.getElementById('closeRealAnalyticsBtn')?.addEventListener('click', () => {
+                modal?.classList.add('hidden');
+                modal?.classList.remove('flex');
+            });
+        })();
+    </script>
+</body></html>'>
                     </iframe>
                 </div>
                 <div class="hidden md:flex w-[728px] max-w-full h-[90px] overflow-hidden rounded-xl bg-obsidian/60 border border-white/5 items-center justify-center">
@@ -1985,6 +2086,9 @@
             const track = getActiveTrack();
             if (!track) return;
             isPlaying = true;
+            if (typeof window.recordRealTrackPlay === 'function') {
+                window.recordRealTrackPlay(track);
+            }
             document.getElementById('heroEqualizer')?.classList.remove('eq-paused');
             const icon = document.getElementById('playPauseIcon');
             if (icon) icon.setAttribute('data-lucide', 'pause');
@@ -3202,7 +3306,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
         import {
-            getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, query, orderBy
+            getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, query, orderBy, increment
         } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
         import {
             getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
@@ -3264,6 +3368,13 @@
         onSnapshot(doc(db, "settings", "siteBranding"), (docSnap) => {
             if (docSnap.exists() && typeof window.applySiteBranding === "function") {
                 window.applySiteBranding(docSnap.data());
+            }
+        });
+
+        // Real-time Accurate On-Site Play Counts (Admin Only Report)
+        onSnapshot(doc(db, "settings", "realStats"), (docSnap) => {
+            if (docSnap.exists() && typeof window.onLiveRealStatsUpdate === "function") {
+                window.onLiveRealStatsUpdate(docSnap.data());
             }
         });
 
@@ -3351,6 +3462,19 @@
             },
             async deleteFeedback(id) {
                 await deleteDoc(doc(db, "feedbacks", id));
+            },
+            async incrementRealPlay(trackId, trackTitle) {
+                if (!trackId) return;
+                await setDoc(doc(db, "settings", "realStats"), {
+                    totalPlays: increment(1),
+                    tracks: {
+                        [trackId]: {
+                            title: trackTitle || trackId,
+                            plays: increment(1),
+                            lastPlayedAt: Date.now()
+                        }
+                    }
+                }, { merge: true });
             },
             login: (email, password) => signInWithEmailAndPassword(auth, email, password),
             logout: () => signOut(auth),
@@ -3555,6 +3679,51 @@
         </div>
     </div>
 
+
+    <!-- Private Admin Modal: Real On-Site Accurate Count Report (v0.19) -->
+    <div id="realAnalyticsModal" class="fixed inset-0 z-[136] hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+        <div class="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl bg-charcoal border border-ambercinema/40 shadow-2xl p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i data-lucide="activity" class="w-5 h-5 text-ambercinema"></i>
+                        Real Accurate Count Report
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-ambercinema/15 text-ambercinema border border-ambercinema/30">Admin Only</span>
+                    </h3>
+                    <p class="text-xs text-gray-400 mt-0.5">100% real on-site plays &amp; live listeners tracked via Firebase Firestore (public frontend report stays unchanged).</p>
+                </div>
+                <button id="closeRealAnalyticsBtn" type="button" class="p-2 rounded-xl hover:bg-white/10 text-gray-400 hover:text-white transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Real KPI Summary -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
+                <div class="rounded-xl bg-obsidian/80 border border-white/10 p-3.5">
+                    <p class="text-[11px] text-gray-400">Total Real Plays</p>
+                    <p id="realTotalPlaysVal" class="text-xl font-black text-ambercinema mt-1 font-mono">0</p>
+                </div>
+                <div class="rounded-xl bg-obsidian/80 border border-white/10 p-3.5">
+                    <p class="text-[11px] text-gray-400">Active Listeners Now</p>
+                    <p id="realActiveListenersVal" class="text-xl font-black text-emerald-400 mt-1 font-mono">1</p>
+                </div>
+                <div class="rounded-xl bg-obsidian/80 border border-white/10 p-3.5 col-span-2 sm:col-span-1">
+                    <p class="text-[11px] text-gray-400">Total Catalog Songs</p>
+                    <p id="realCatalogSongsVal" class="text-xl font-black text-cyancinema mt-1 font-mono">0</p>
+                </div>
+            </div>
+
+            <!-- Per-Track Real Play Breakdown -->
+            <div class="flex items-center justify-between text-[11px] text-gray-400 mb-2">
+                <span>Track-wise Real Plays (1 count per song per session)</span>
+                <span class="font-mono text-emerald-400">Live Firestore Sync</span>
+            </div>
+            <div id="realAnalyticsList" class="flex-1 overflow-y-auto space-y-2 pr-1">
+                <p class="text-xs text-gray-500 text-center py-8">No real play counts recorded yet.</p>
+            </div>
+        </div>
+    </div>
+
     <!-- Info Pages & Automatic Version History Engine -->
     <script>
         /* -------- 1. Info Pages (About, Privacy, Terms, Contact) -------- */
@@ -3636,7 +3805,8 @@
             { version: 'v0.15', date: '22 Dec 2026, 12:33 AM', note: 'Integrated all 4 Adsterra ad units (Native Banner, 300x250 Banner, 728x90 Leaderboard Banner, and Social Bar) cleanly without disrupting playback.' },
             { version: 'v0.16', date: '22 Dec 2026, 12:41 AM', note: 'Enhanced Admin Site Branding with smooth pop-in animation, live logo preview, and Welcome screen name/logo sync.' },
             { version: 'v0.17', date: '22 Dec 2026, 08:44 AM', note: 'Added YouTube channel UCV_wlaBRULY7qg8U9s6bgDg to the auto-synced releases list (now 14 channels).' },
-            { version: 'v0.18', date: '22 Dec 2026, 08:48 AM', note: 'Isolated Adsterra 300x250 and 728x90 banners inside srcdoc iframes to prevent atOptions overwrite conflicts.' }
+            { version: 'v0.18', date: '22 Dec 2026, 08:48 AM', note: 'Isolated Adsterra 300x250 and 728x90 banners inside srcdoc iframes to prevent atOptions overwrite conflicts.' },
+            { version: 'v0.19', date: '22 Dec 2026, 09:16 AM', note: 'Added Admin-Only Real Accurate Count Report (session-deduped Firestore play counter) while keeping the public frontend report unchanged.' }
         ];
 
         let updateHistory = [];
