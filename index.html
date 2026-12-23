@@ -1,91 +1,290 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aabhirva Music — Official Portal & Android App</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    body {
-      background: radial-gradient(circle at 18% 12%, rgba(245, 158, 11, 0.14), transparent 38%),
-                  radial-gradient(circle at 82% 18%, rgba(16, 185, 129, 0.11), transparent 38%),
-                  #08090C;
-      color: #f8fafc;
-      font-family: Inter, system-ui, -apple-system, sans-serif;
-    }
-  </style>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aabhirva Studios & AS Music Production — Automated Music & Lyrics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+                    colors: {
+                        obsidian: '#08090C',
+                        charcoal: '#11131A',
+                        slatepanel: '#181B24',
+                        ambercinema: '#F59E0B',
+                        crimsoncinema: '#DC2626',
+                        cyancinema: '#06B6D4',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            background: radial-gradient(circle at 12% 10%, rgba(245, 158, 11, 0.11), transparent 38%),
+                        radial-gradient(circle at 88% 12%, rgba(6, 182, 212, 0.08), transparent 38%),
+                        radial-gradient(circle at 50% 92%, rgba(220, 38, 38, 0.06), transparent 42%),
+                        #08090C;
+            color: #F3F4F6;
+            font-family: 'Inter', system-ui, sans-serif;
+            overflow-x: hidden;
+        }
+        .lyric-line {
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease, color 0.25s ease;
+        }
+        .lyric-active {
+            color: #FFFFFF;
+            text-shadow: 0 0 24px rgba(245, 158, 11, 0.45);
+            transform: scale(1.03);
+        }
+        input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
+        input[type="range"]::-webkit-slider-runnable-track { height: 5px; border-radius: 9999px; background: rgba(255, 255, 255, 0.14); }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none; height: 13px; width: 13px; border-radius: 9999px;
+            background: #F59E0B; margin-top: -4px; box-shadow: 0 0 10px rgba(245, 158, 11, 0.7);
+        }
+        @keyframes eqBounce { 0%, 100% { height: 22%; } 50% { height: 92%; } }
+        .eq-bar { width: 3px; border-radius: 9999px; background: linear-gradient(to top, #F59E0B, #06B6D4); animation: eqBounce 0.9s ease-in-out infinite; }
+        .eq-paused .eq-bar { animation-play-state: paused; height: 25% !important; }
+    </style>
 </head>
-<body class="min-h-screen flex flex-col">
-  <!-- Header with App Download Button -->
-  <header class="sticky top-0 z-30 bg-black/80 backdrop-blur border-b border-white/10">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-yellow-600 flex items-center justify-center font-black text-slate-950 text-lg shadow">A</div>
-        <div>
-          <h1 class="font-extrabold text-base sm:text-lg leading-none tracking-tight">Aabhirva Music</h1>
-          <p class="text-[11px] text-amber-400/90">Aabhirva Studios &amp; AS Music Production</p>
+<body class="min-h-screen flex flex-col selection:bg-ambercinema/30 selection:text-white">
+    <audio id="realAudio" preload="metadata"></audio>
+    <div id="toastContainer" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 border-b border-white/10 bg-obsidian/85 backdrop-blur-xl">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-ambercinema via-crimsoncinema to-amber-500 p-[1px] shadow-lg shrink-0">
+                    <div id="siteLogoBox" class="w-full h-full rounded-[11px] bg-charcoal flex items-center justify-center p-1 overflow-hidden">
+                        <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                            <polygon points="32,6 56,54 44,54 32,28 20,54 8,54" fill="#F59E0B"/>
+                            <rect x="21" y="38" width="22" height="5" rx="2" fill="#DC2626"/>
+                            <circle cx="32" cy="18" r="3" fill="#FFFFFF"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="min-w-0">
+                    <h1 id="headerSiteName" class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">
+                        Aabhirva Studios &amp; AS Music Production
+                    </h1>
+                    <p class="text-[11px] text-gray-400 flex items-center gap-1.5 truncate">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
+                        <span>Live Sync Connected</span>
+                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">v0.16</span>
+                        • Founded by <span class="text-gray-200 font-semibold">Satyavrat</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- App Download Button (Header) -->
+                <a
+                    href="https://github.com/akashasahoo8/aabhirva-music-app/releases/download/v0.16/app-debug.apk"
+                    download="Aabhirva-Music-v0.16.apk"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-400 text-obsidian hover:bg-emerald-300 transition shadow-lg shadow-emerald-500/20"
+                >
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M17.523 15.341a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Zm-11.046 0a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Zm11.405-6.02 1.997-3.46a.416.416 0 0 0-.152-.567.416.416 0 0 0-.568.152L17.136 8.95a11.334 11.334 0 0 0-10.272 0L4.84 5.446a.416.416 0 0 0-.568-.152.416.416 0 0 0-.152.567l1.997 3.46C2.688 11.186.343 14.658 0 18.76h24c-.344-4.102-2.689-7.574-6.118-9.439Z"/>
+                    </svg>
+                    <span>App Download</span>
+                </a>
+
+                <button id="openAdminLoginBtn" type="button" class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slatepanel hover:bg-white/10 border border-ambercinema/30 text-ambercinema transition">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                    <span>Admin Portal</span>
+                </button>
+            </div>
         </div>
-      </div>
+    </header>
 
-      <a
-        href="https://github.com/akashasahoo8/aabhirva-music-app/releases/download/v0.16/app-debug.apk"
-        download="Aabhirva-Music-v0.16.apk"
-        rel="noopener noreferrer"
-        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-400 text-slate-950 hover:bg-emerald-300 transition shadow-lg shadow-emerald-500/20"
-      >
-        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M17.523 15.341a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Zm-11.046 0a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Zm11.405-6.02 1.997-3.46a.416.416 0 0 0-.152-.567.416.416 0 0 0-.568.152L17.136 8.95a11.334 11.334 0 0 0-10.272 0L4.84 5.446a.416.416 0 0 0-.568-.152.416.416 0 0 0-.152.567l1.997 3.46C2.688 11.186.343 14.658 0 18.76h24c-.344-4.102-2.689-7.574-6.118-9.439Z"/>
-        </svg>
-        App Download
-      </a>
+    <!-- Main Workspace Layout -->
+    <main id="catalog-section" class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 pt-5 pb-10 grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <aside class="lg:col-span-4 xl:col-span-3 flex flex-col gap-4 order-2 lg:order-1">
+            <div class="rounded-2xl bg-charcoal/90 border border-white/10 p-4 flex flex-col h-full lg:max-h-[calc(100vh-195px)] shadow-2xl">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                        <i data-lucide="library" class="w-4 h-4 text-ambercinema"></i> Studio Catalog
+                        <span id="trackCountBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/10 text-gray-300">0</span>
+                    </h2>
+                </div>
+                <div class="relative mb-3">
+                    <i data-lucide="search" class="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input id="searchInput" type="text" placeholder="Search songs, artists, albums..."
+                        class="w-full pl-9 pr-3 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-ambercinema/60 transition" />
+                </div>
+                <div id="languageFilters" class="flex items-center gap-1.5 mb-3 overflow-x-auto pb-1">
+                    <button data-lang="All" class="lang-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-ambercinema text-obsidian transition shrink-0">All</button>
+                    <button data-lang="Hindi" class="lang-chip px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 text-gray-300 hover:bg-white/10 transition shrink-0">Hindi</button>
+                    <button data-lang="Telugu" class="lang-chip px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 text-gray-300 hover:bg-white/10 transition shrink-0">Telugu</button>
+                    <button data-lang="Odia" class="lang-chip px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 text-gray-300 hover:bg-white/10 transition shrink-0">Odia</button>
+                </div>
+                <div id="trackList" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+            </div>
+        </aside>
+
+        <section class="lg:col-span-8 xl:col-span-9 flex flex-col gap-5 order-1 lg:order-2">
+            <div class="relative overflow-hidden rounded-2xl bg-charcoal border border-white/10 p-5 sm:p-6 shadow-2xl">
+                <div class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+                    <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border border-white/15 shadow-xl shrink-0 bg-obsidian flex items-center justify-center">
+                        <img id="heroCoverImg" src="https://placehold.co/300x300/11131A/F59E0B?text=AS" alt="Track Cover Art" class="w-full h-full object-cover" />
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                            <span id="heroLangBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-ambercinema/15 text-ambercinema border border-ambercinema/30">Hindi</span>
+                            <span id="heroProductionBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-crimsoncinema/15 text-red-300 border border-crimsoncinema/30">Aabhirva Studios</span>
+                            <span id="heroAlbum" class="text-xs text-gray-400 truncate">Safar: Boggie No. 5</span>
+                        </div>
+                        <h2 id="heroTitle" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight truncate">Select a Track</h2>
+                        <p id="heroArtist" class="text-sm text-gray-300 mt-0.5 truncate">sAkass • Aabhirva Studios</p>
+                        <div class="flex flex-wrap items-center gap-2.5 mt-4">
+                            <button id="heroPlayBtn" type="button" class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-white text-obsidian hover:bg-ambercinema transition">
+                                <i data-lucide="play" class="w-4 h-4 fill-current"></i> <span>Play Track</span>
+                            </button>
+                            <!-- App Download Button (Hero) -->
+                            <a
+                                href="https://github.com/akashasahoo8/aabhirva-music-app/releases/download/v0.16/app-debug.apk"
+                                download="Aabhirva-Music-v0.16.apk"
+                                rel="noopener noreferrer"
+                                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-400 text-obsidian hover:bg-emerald-300 transition shadow-lg shadow-emerald-500/20"
+                            >
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M17.523 15.341a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Zm-11.046 0a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Zm11.405-6.02 1.997-3.46a.416.416 0 0 0-.152-.567.416.416 0 0 0-.568.152L17.136 8.95a11.334 11.334 0 0 0-10.272 0L4.84 5.446a.416.416 0 0 0-.568-.152.416.416 0 0 0-.152.567l1.997 3.46C2.688 11.186.343 14.658 0 18.76h24c-.344-4.102-2.689-7.574-6.118-9.439Z"/>
+                                </svg>
+                                <span>App Download</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div id="heroEqualizer" class="eq-paused hidden sm:flex items-end gap-1 h-12 px-2 shrink-0">
+                        <div class="eq-bar" style="animation-delay: 0.0s"></div>
+                        <div class="eq-bar" style="animation-delay: 0.2s"></div>
+                        <div class="eq-bar" style="animation-delay: 0.4s"></div>
+                        <div class="eq-bar" style="animation-delay: 0.1s"></div>
+                        <div class="eq-bar" style="animation-delay: 0.3s"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relative rounded-2xl bg-charcoal/85 border border-white/10 flex flex-col overflow-hidden shadow-2xl min-h-[340px]">
+                <div class="px-5 py-3 border-b border-white/10 flex items-center justify-between bg-obsidian/50">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-gray-300">
+                        <i data-lucide="align-center" class="w-4 h-4 text-cyancinema"></i>
+                        <span>Synchronized Lyrics</span>
+                    </div>
+                    <span id="lyricsCountLabel" class="text-[11px] text-gray-400">0 lines</span>
+                </div>
+                <div id="lyricsContainer" class="flex-1 overflow-y-auto px-6 sm:px-10 py-10 space-y-4 text-center lg:text-left"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer with App Download Button -->
+    <footer class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 pb-28">
+        <div class="rounded-2xl bg-charcoal/95 border border-white/10 p-6 text-center space-y-3">
+            <a
+                href="https://github.com/akashasahoo8/aabhirva-music-app/releases/download/v0.16/app-debug.apk"
+                download="Aabhirva-Music-v0.16.apk"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-extrabold bg-emerald-400 text-obsidian hover:bg-emerald-300 transition shadow-lg shadow-emerald-500/20"
+            >
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M17.523 15.341a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Zm-11.046 0a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Zm11.405-6.02 1.997-3.46a.416.416 0 0 0-.152-.567.416.416 0 0 0-.568.152L17.136 8.95a11.334 11.334 0 0 0-10.272 0L4.84 5.446a.416.416 0 0 0-.568-.152.416.416 0 0 0-.152.567l1.997 3.46C2.688 11.186.343 14.658 0 18.76h24c-.344-4.102-2.689-7.574-6.118-9.439Z"/>
+                </svg>
+                <span>App Download</span>
+            </a>
+            <p class="text-xs text-gray-500">&copy; 2026 Aabhirva Studios &amp; AS Music Production. Founded by Satyavrat.</p>
+        </div>
+    </footer>
+
+    <!-- Sticky Bottom Player Bar -->
+    <div class="fixed bottom-0 left-0 right-0 z-40 bg-obsidian/92 backdrop-blur-xl border-t border-white/10 px-4 sm:px-6 py-3">
+        <div class="max-w-[1600px] mx-auto grid grid-cols-1 md:grid-cols-12 items-center gap-3">
+            <div class="md:col-span-4 flex items-center gap-3 min-w-0">
+                <img id="barCoverImg" src="https://placehold.co/100x100/11131A/F59E0B?text=AS" alt="Cover" class="w-11 h-11 rounded-xl object-cover border border-white/10 shrink-0" />
+                <div class="min-w-0">
+                    <div id="barTitle" class="text-sm font-bold text-white truncate">No Track Selected</div>
+                    <div id="barArtist" class="text-xs text-gray-400 truncate">Aabhirva Studios</div>
+                </div>
+            </div>
+            <div class="md:col-span-5 flex flex-col items-center gap-1.5">
+                <div class="flex items-center gap-4">
+                    <button id="prevBtn" type="button" class="text-gray-400 hover:text-white transition p-1"><i data-lucide="skip-back" class="w-5 h-5"></i></button>
+                    <button id="playPauseBtn" type="button" class="w-10 h-10 rounded-full bg-gradient-to-br from-ambercinema to-amber-500 text-obsidian flex items-center justify-center shadow-lg transition"><i id="playPauseIcon" data-lucide="play" class="w-5 h-5 fill-current ml-0.5"></i></button>
+                    <button id="nextBtn" type="button" class="text-gray-400 hover:text-white transition p-1"><i data-lucide="skip-forward" class="w-5 h-5"></i></button>
+                </div>
+                <div class="w-full flex items-center gap-2.5">
+                    <span id="currentTimeLabel" class="text-[11px] font-mono text-gray-400 w-9 text-right">0:00</span>
+                    <input id="seekSlider" type="range" min="0" max="100" step="0.1" value="0" class="flex-1" />
+                    <span id="durationLabel" class="text-[11px] font-mono text-gray-400 w-9">0:00</span>
+                </div>
+            </div>
+            <div class="hidden md:flex md:col-span-3 items-center justify-end gap-3">
+                <input id="volumeSlider" type="range" min="0" max="1" step="0.02" value="0.75" class="w-24" />
+            </div>
+        </div>
     </div>
-  </header>
 
-  <!-- Main Content -->
-  <main class="max-w-5xl mx-auto w-full px-4 py-12 flex-1 flex flex-col items-center justify-center text-center space-y-6">
-    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-300 text-xs font-semibold">
-      Official Android Release • v0.16
-    </div>
-
-    <h2 class="text-3xl sm:text-5xl font-black tracking-tight max-w-2xl">
-      Stream <span class="text-amber-400">Aabhirva Music</span> on Android
-    </h2>
-
-    <p class="text-sm sm:text-base text-slate-400 max-w-xl">
-      Direct APK download for Hindi, Telugu, Odia &amp; studio releases. Tap below to download the official Android app.
-    </p>
-
-    <a
-      href="https://github.com/akashasahoo8/aabhirva-music-app/releases/download/v0.16/app-debug.apk"
-      download="Aabhirva-Music-v0.16.apk"
-      rel="noopener noreferrer"
-      class="inline-flex items-center gap-3 px-7 py-4 rounded-2xl text-base font-black bg-gradient-to-r from-emerald-400 to-teal-300 text-slate-950 hover:from-emerald-300 hover:to-teal-200 transition transform hover:scale-[1.02] shadow-xl shadow-emerald-500/25"
-    >
-      <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M17.523 15.341a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Zm-11.046 0a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Zm11.405-6.02 1.997-3.46a.416.416 0 0 0-.152-.567.416.416 0 0 0-.568.152L17.136 8.95a11.334 11.334 0 0 0-10.272 0L4.84 5.446a.416.416 0 0 0-.568-.152.416.416 0 0 0-.152.567l1.997 3.46C2.688 11.186.343 14.658 0 18.76h24c-.344-4.102-2.689-7.574-6.118-9.439Z"/>
-      </svg>
-      App Download
-    </a>
-
-    <p class="text-xs text-slate-500">
-      First-time install par phone settings mein <strong>Install unknown apps</strong> allow karein.
-    </p>
-  </main>
-
-  <!-- Footer with App Download Button -->
-  <footer class="border-t border-white/10 py-6 text-center space-y-3">
-    <a
-      href="https://github.com/akashasahoo8/aabhirva-music-app/releases/download/v0.16/app-debug.apk"
-      download="Aabhirva-Music-v0.16.apk"
-      rel="noopener noreferrer"
-      class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-extrabold bg-emerald-400 text-slate-950 hover:bg-emerald-300 transition"
-    >
-      <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M17.523 15.341a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Zm-11.046 0a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Zm11.405-6.02 1.997-3.46a.416.416 0 0 0-.152-.567.416.416 0 0 0-.568.152L17.136 8.95a11.334 11.334 0 0 0-10.272 0L4.84 5.446a.416.416 0 0 0-.568-.152.416.416 0 0 0-.152.567l1.997 3.46C2.688 11.186.343 14.658 0 18.76h24c-.344-4.102-2.689-7.574-6.118-9.439Z"/>
-      </svg>
-      App Download
-    </a>
-    <p class="text-xs text-slate-500">Aabhirva Music • Founded by Satyavrat</p>
-  </footer>
+    <script>
+        const DEFAULT_TRACKS = [
+            { id: 'demo-safar', title: 'Safar: Boggie No. 5', artist: 'sAkass', album: 'Safar: Boggie No. 5', language: 'Hindi', productionHouse: 'Aabhirva Studios', duration: 42, coverUrl: 'https://placehold.co/400x400/11131A/F59E0B?text=Safar', audioUrl: '', lyrics: [{ time: 0, text: 'Raat ki patri pe chalti hai yeh gaadi' }, { time: 6, text: 'Boggie number paanch mein yaadon ki bahaari' }, { time: 12.5, text: 'Khidki se chhoot ke jaate hain saaye' }] },
+            { id: 'demo-odia', title: 'Megha Malhara', artist: 'sAkass', album: 'Odisha Echoes', language: 'Odia', productionHouse: 'Music Production Odisha', duration: 38, coverUrl: 'https://placehold.co/400x400/11131A/DC2626?text=Odia', audioUrl: '', lyrics: [{ time: 0, text: 'Aasha re megha aase dhire dhire' }, { time: 6.5, text: 'Mana ra sura baje gahira re' }] },
+            { id: 'demo-telugu', title: 'Neeli Aakasam', artist: 'sAkass', album: 'Nexora Singles', language: 'Telugu', productionHouse: 'Nexora Studios', duration: 40, coverUrl: 'https://placehold.co/400x400/11131A/06B6D4?text=Telugu', audioUrl: '', lyrics: [{ time: 0, text: 'Neeli aakasam lo merise tara' }, { time: 7, text: 'Gunde lo mogindi kotha oka swara' }] }
+        ];
+        let tracks = DEFAULT_TRACKS.slice(), activeTrackId = tracks[0].id, searchQuery = '', activeLangFilter = 'All', isPlaying = false, currentTimeSec = 0, timer = null;
+        const formatTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+        function renderTrackList() {
+            const q = searchQuery.trim().toLowerCase();
+            const filtered = tracks.filter(t => (activeLangFilter === 'All' || t.language === activeLangFilter) && (!q || t.title.toLowerCase().includes(q)));
+            document.getElementById('trackCountBadge').textContent = String(filtered.length);
+            document.getElementById('trackList').innerHTML = filtered.map(t => `<div data-id="${t.id}" class="track-row flex items-center gap-3 p-2.5 rounded-xl border cursor-pointer ${t.id === activeTrackId ? 'bg-ambercinema/15 border-ambercinema/40' : 'bg-obsidian/60 border-white/5'}"><img src="${t.coverUrl}" class="w-10 h-10 rounded-lg object-cover" /><div class="min-w-0 flex-1"><div class="text-xs font-bold truncate ${t.id === activeTrackId ? 'text-ambercinema' : 'text-white'}">${t.title}</div><div class="text-[11px] text-gray-400 truncate">${t.artist} • ${t.language}</div></div></div>`).join('');
+            document.querySelectorAll('.track-row').forEach(el => el.onclick = () => selectTrack(el.dataset.id, true));
+        }
+        function renderLyrics(t) {
+            document.getElementById('lyricsCountLabel').textContent = `${t.lyrics.length} lines`;
+            document.getElementById('lyricsContainer').innerHTML = t.lyrics.map((l, i) => `<div class="lyric-line text-lg sm:text-2xl font-bold ${i === 0 ? 'lyric-active' : 'text-gray-500'}">${l.text}</div>`).join('');
+        }
+        function selectTrack(id, play = false) {
+            const t = tracks.find(x => x.id === id); if (!t) return;
+            activeTrackId = t.id; currentTimeSec = 0;
+            document.getElementById('heroCoverImg').src = t.coverUrl; document.getElementById('barCoverImg').src = t.coverUrl;
+            document.getElementById('heroTitle').textContent = t.title; document.getElementById('barTitle').textContent = t.title;
+            document.getElementById('heroArtist').textContent = `${t.artist} • ${t.productionHouse}`; document.getElementById('barArtist').textContent = t.artist;
+            document.getElementById('heroAlbum').textContent = t.album; document.getElementById('heroLangBadge').textContent = t.language;
+            document.getElementById('heroProductionBadge').textContent = t.productionHouse;
+            document.getElementById('durationLabel').textContent = formatTime(t.duration);
+            renderTrackList(); renderLyrics(t);
+            if (play) startPlay();
+        }
+        function startPlay() {
+            isPlaying = true; clearInterval(timer);
+            document.getElementById('heroEqualizer').classList.remove('eq-paused');
+            document.getElementById('playPauseIcon').setAttribute('data-lucide', 'pause'); lucide.createIcons();
+            timer = setInterval(() => { currentTimeSec += 0.2; document.getElementById('currentTimeLabel').textContent = formatTime(currentTimeSec); }, 200);
+        }
+        function pausePlay() {
+            isPlaying = false; clearInterval(timer);
+            document.getElementById('heroEqualizer').classList.add('eq-paused');
+            document.getElementById('playPauseIcon').setAttribute('data-lucide', 'play'); lucide.createIcons();
+        }
+        window.addEventListener('DOMContentLoaded', () => {
+            selectTrack(activeTrackId, false);
+            document.getElementById('heroPlayBtn').onclick = () => isPlaying ? pausePlay() : startPlay();
+            document.getElementById('playPauseBtn').onclick = () => isPlaying ? pausePlay() : startPlay();
+            document.getElementById('searchInput').oninput = (e) => { searchQuery = e.target.value; renderTrackList(); };
+            document.querySelectorAll('.lang-chip').forEach(b => b.onclick = () => { activeLangFilter = b.dataset.lang; renderTrackList(); });
+            lucide.createIcons();
+        });
+    </script>
 </body>
 </html>
